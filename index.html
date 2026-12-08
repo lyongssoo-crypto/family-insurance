@@ -13,7 +13,7 @@
 <style>
   :root {
     --bg: #F7F5F0;
-    --surface: #FFFFFF;
+    --surface: rgba(255, 253, 249, 0.92);
     --surface-2: #F0ECE3;
     --border: #E2DDD2;
     --text: #1B1E1C;
@@ -50,11 +50,17 @@
   html, body {
     margin: 0;
     padding: 0;
-    background: var(--bg);
+    min-height: 100%;
+    background: #F7F4EC url("bg-inner.png") center center / cover no-repeat fixed;
     color: var(--text);
     font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
     line-height: 1.45;
     overflow-x: hidden;
+  }
+  @media (prefers-color-scheme: dark) {
+    html, body {
+      background: linear-gradient(rgba(16, 22, 20, 0.84), rgba(16, 22, 20, 0.88)), url("bg-inner.png") center center / cover no-repeat fixed;
+    }
   }
   .app {
     max-width: 960px;
