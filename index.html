@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>우리 가족 보험 수첩</title>
+<style>
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --surface-2: #F0ECE3;
+    --border: #E2DDD2;
+    --text: #1B1E1C;
+    --text-muted: #666B67;
+    --accent: #0F766E;
+    --accent-soft: #E6F4F1;
+    --accent-text: #FFFFFF;
+    --warn: #B45309;
+    --warn-soft: #FEF3C7;
+    --danger: #B91C1C;
+    --danger-soft: #FEE2E2;
+    --shadow: 0 2px 10px rgba(27, 30, 28, 0.05);
+    --radius: 16px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121514;
+      --surface: #1B201E;
+      --surface-2: #242B28;
+      --border: #2F3834;
+      --text: #F2F4F3;
+      --text-muted: #9CA6A1;
+      --accent: #2DD4BF;
+      --accent-soft: rgba(45, 212, 191, 0.14);
+      --accent-text: #0C1A18;
+      --warn: #FBBF24;
+      --warn-soft: rgba(251, 191, 36, 0.14);
+      --danger: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+  .app {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px 16px calc(92px + env(safe-area-inset-bottom));
+  }
+  /* 풀스크린 타이틀 화면 */
+  .splash {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: calc(20px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, #D9EDE6 0%, #EDF5EE 42%, #F6EEDB 78%, #2C4A43 100%);
+    overflow: hidden;
+  }
+  @media (prefers-color-scheme: dark) {
+    .splash {
+      background: linear-gradient(180deg, #132A27 0%, #1B3632 45%, #23302D 78%, #0E1716 100%);
+    }
+  }
+  .splash.hidden { display: none; }
+  .splash-bg-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .splash-top {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .splash-ver {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.4;
+    background: rgba(255,255,255,0.45);
+    padding: 4px 8px;
+    border-radius: 8px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .splash-ver { background: rgba(0,0,0,0.35); }
+  }
+  .splash-center {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    margin-top: 8px;
+  }
+  .splash-emblem {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 66px;
+    height: 66px;
+    border-radius: 22px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 34px;
+    box-shadow: 0 10px 24px rgba(15, 118, 110, 0.35);
+    margin-bottom: 10px;
+  }
+  .splash-title {
+    margin: 0;
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: 36px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    text-shadow: 0 2px 0 rgba(255,255,255,0.7);
+  }
+  @media (prefers-color-scheme: dark) {
+    .splash-title { text-shadow: 0 2px 10px rgba(0,0,0,0.6); }
+  }
+  .splash-sub {
+    margin: 6px 0 0;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .splash-side {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
+    margin: auto 0;
+  }
+  .side-ico-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    background: rgba(255,255,255,0.78);
+    color: var(--text);
+    border: 1px solid rgba(0,0,0,0.08);
+    border-radius: 14px;
+    padding: 8px 10px;
+    width: 72px;
+    font-size: 11px;
+    font-weight: 700;
+    box-shadow: var(--shadow);
+  }
+  @media (prefers-color-scheme: dark) {
+    .side-ico-btn { background: rgba(27,32,30,0.82); border-color: var(--border); }
+  }
+  .side-ico-btn span.ico { font-size: 20px; line-height: 1; }
+  .splash-bottom {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 420px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .splash-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: rgba(20, 28, 26, 0.72);
+    color: #F7F9F8;
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 999px;
+    padding: 11px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    backdrop-filter: blur(8px);
+  }
+  .splash-pill select {
+    background: transparent;
+    color: #fff;
+    border: none;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: right;
+    outline: none;
+  }
+  .splash-pill select option { color: #111; }
+  .splash-start {
+    width: 100%;
+    padding: 15px 20px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #0F766E, #14B8A6);
+    color: #fff;
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: 20px;
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    box-shadow: 0 10px 26px rgba(15, 118, 110, 0.45);
+  }
+  .splash-tut-link {
+    background: transparent;
+    color: rgba(255,255,255,0.88);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px;
+  }
+  header.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .brand-kicker {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    margin-bottom: 1px;
+  }
+  h1 {
+    margin: 0;
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: 22px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+  .header-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  button, .btn-link {
+    font-family: inherit;
+    border: none;
+    cursor: pointer;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 9px 13px;
+    transition: transform 0.1s ease, opacity 0.15s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  button:active, .btn-link:active { transform: scale(0.97); }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-text);
+  }
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-muted);
+    padding: 6px 8px;
+  }
+  .btn-danger {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  .summary-strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 11px 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    font-size: 13px;
+  }
+  .summary-strip strong {
+    font-family: "JetBrains Mono", Pretendard, monospace;
+    color: var(--accent);
+    font-size: 15px;
+  }
+
+  .view-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: var(--surface-2);
+    padding: 4px;
+    border-radius: 14px;
+    margin-bottom: 14px;
+  }
+  .view-btn {
+    background: transparent;
+    color: var(--text-muted);
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+  .view-btn.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow);
+  }
+  .qa-item {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg);
+    overflow: hidden;
+  }
+  .qa-item + .qa-item { margin-top: 8px; }
+  .qa-q {
+    width: 100%;
+    text-align: left;
+    justify-content: space-between;
+    background: transparent;
+    color: var(--text);
+    padding: 12px 14px;
+    font-size: 13.5px;
+    font-weight: 700;
+    border-radius: 0;
+  }
+  .qa-a {
+    display: none;
+    padding: 0 14px 13px;
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.55;
+    border-top: 1px dashed var(--border);
+    padding-top: 10px;
+  }
+  .qa-item.open .qa-a { display: block; }
+  .doc-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg);
+    padding: 12px 14px;
+  }
+  .doc-card + .doc-card { margin-top: 8px; }
+  .doc-title { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  .doc-desc { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+  .tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 14px;
+    min-width: 0;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .chip {
+    flex-shrink: 0;
+    background: var(--surface);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .chip.active {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 700px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    color: var(--text-muted);
+  }
+  .badge.accent { background: var(--accent-soft); color: var(--accent); }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); }
+  .card-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+    word-break: keep-all;
+  }
+  .card-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .price-tag {
+    font-family: "JetBrains Mono", Pretendard, monospace;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .meta-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 13px;
+    border-top: 1px dashed var(--border);
+    padding-top: 10px;
+  }
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .meta-k { color: var(--text-muted); flex-shrink: 0; }
+  .meta-v {
+    text-align: right;
+    word-break: break-word;
+    font-weight: 500;
+  }
+  .tip-box {
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 12.5px;
+    color: var(--text);
+  }
+  .alert-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .alert-pill {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    background: var(--bg);
+  }
+  .alert-pill.on {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .card-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-top: 4px;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .panel h2 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .panel p {
+    margin: 0 0 10px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .perm-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .perm-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .perm-item.checked {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .bottom-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
+    display: flex;
+    justify-content: center;
+    z-index: 20;
+  }
+  .bottom-bar-inner {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    gap: 6px;
+  }
+  .nav-tab {
+    flex: 1;
+    background: transparent;
+    color: var(--text-muted);
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    border-radius: 12px;
+  }
+  .nav-tab .nav-ico { font-size: 18px; line-height: 1; }
+  .nav-tab.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  @media (min-width: 640px) {
+    .modal-backdrop { align-items: center; padding: 16px; }
+  }
+  .modal {
+    background: var(--surface);
+    width: 100%;
+    max-width: 540px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 20px 20px 0 0;
+    padding: 18px 18px calc(22px + env(safe-area-inset-bottom));
+  }
+  @media (min-width: 640px) {
+    .modal { border-radius: 20px; padding-bottom: 20px; }
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .modal-head h3 { margin: 0; font-size: 17px; }
+  .form-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+  }
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .check-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .check-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .check-chip input { margin: 0; accent-color: var(--accent); }
+  .toast {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--text);
+    color: var(--bg);
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 100;
+    display: none;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+  }
+  .toast.show { display: block; }
+  .tut-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 20, 18, 0.58);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 16px 16px calc(20px + env(safe-area-inset-bottom));
+    z-index: 95;
+    pointer-events: auto;
+  }
+  .tut-spotlight {
+    position: relative;
+    outline: 2.5px dashed var(--accent);
+    outline-offset: 3px;
+    border-radius: 14px;
+  }
+  .tut-overlay.top-pos {
+    align-items: flex-start;
+    padding-top: 20px;
+  }
+  .tut-overlay.open { display: flex; }
+  .tut-card {
+    background: var(--surface);
+    border: 2px solid var(--accent);
+    border-radius: 22px;
+    width: 100%;
+    max-width: 420px;
+    padding: 20px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .tut-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .tut-badge {
+    font-family: "JetBrains Mono", Pretendard, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .tut-bar {
+    height: 7px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+  .tut-bar-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+  .tut-emoji {
+    font-size: 38px;
+    line-height: 1;
+    margin-top: 2px;
+  }
+  .tut-title {
+    margin: 0;
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: 21px;
+    font-weight: 400;
+  }
+  .tut-body {
+    margin: 0;
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.55;
+  }
+  .tut-mission {
+    background: var(--surface-2);
+    border-left: 3px solid var(--accent);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .tut-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .tut-actions > * { flex: 1; }
+  #tutNext {
+    flex: 1.5;
+    font-size: 15px;
+    font-weight: 800;
+    padding: 12px 16px;
+    box-shadow: 0 0 0 3px var(--accent-soft), 0 6px 18px rgba(15, 118, 110, 0.45);
+    letter-spacing: 0.01em;
+    animation: nextPulse 1.4s ease-in-out infinite;
+  }
+  @keyframes nextPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+  }
+  .empty {
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+<!-- 풀스크린 게임형 타이틀 화면 -->
+<section class="splash" id="splashScreen">
+  <svg class="splash-bg-svg" viewBox="0 0 400 760" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0 430 Q100 370 210 410 T400 390 L400 760 L0 760 Z" fill="rgba(15,118,110,0.12)"/>
+    <path d="M0 510 Q140 450 270 495 T400 480 L400 760 L0 760 Z" fill="rgba(15,118,110,0.20)"/>
+    <path d="M0 600 Q180 545 400 595 L400 760 L0 760 Z" fill="rgba(17,34,31,0.42)"/>
+    <circle cx="320" cy="120" r="38" fill="rgba(255,255,255,0.35)"/>
+  </svg>
+  <div class="splash-top">
+    <div class="splash-ver">family-ledger · v1.2</div>
+  </div>
+  <div class="splash-center" style="margin: auto 0;">
+    <div class="splash-emblem">🛡️</div>
+    <h2 class="splash-title">우리 가족 보험 수첩</h2>
+    <p class="splash-sub">가족 보험 · 만기 알림 · 청구 가이드</p>
+  </div>
+  <div class="splash-bottom">
+    <div class="splash-pill">
+      <span>👤 로그인</span>
+      <select id="splashProfileSelect"></select>
+    </div>
+    <button type="button" class="splash-start" id="btnSplashStart">로그인하고 시작하기</button>
+  </div>
+</section>
+
+<div class="app">
+  <header class="topbar">
+    <div>
+      <div class="brand-kicker">FAMILY INSURANCE</div>
+      <h1>우리 가족 보험 수첩</h1>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="btn-secondary" id="btnShowSplash">타이틀</button>
+      <button type="button" class="btn-secondary" id="btnTutorial">?</button>
+      <button type="button" class="btn-primary" id="btnAddPolicy">+ 보험</button>
+    </div>
+  </header>
+
+  <div id="ledgerView">
+    <div class="summary-strip">
+      <span><span id="statMembers">0명</span> · <span id="statPolicies">0건</span> · <span id="statAlerts">알림 0</span></span>
+      <strong id="statMonthly">월 0원</strong>
+    </div>
+
+    <div class="tabs" id="memberTabs"></div>
+    <div class="grid" id="policyGrid"></div>
+  </div>
+
+  <div id="familyView" style="display:none;">
+    <section class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h2 style="margin:0;">가족 구성원</h2>
+        <button type="button" class="btn-primary" id="btnManageMembers">+ 가족 추가</button>
+      </div>
+      <p>인원 제한 없이 가족을 추가하고, 공유 화면에서 누구 보험까지 보이게 할지 체크하세요.</p>
+      <div class="perm-list" id="permList"></div>
+    </section>
+
+    <section class="panel">
+      <h2>카톡 공유 · 피클 알림</h2>
+      <p>카톡으로 요약만 보내거나, 수첩에서 켠 만기·납입일 알림을 피클 정기 알림으로 맞출 수 있어요.</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn-secondary" id="btnCopySummary">카톡 공유용 요약 보기</button>
+        <a class="btn-link btn-primary" href="prompt:우리 가족 보험 수첩 미니앱에서 설정한 알림 조건대로 피클 정기 알림을 맞춰 줘">피클 알림 동기화</a>
+      </div>
+      <textarea id="summaryBox" rows="6" readonly style="display:none; width:100%; margin-top:10px; padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-family:inherit; font-size:13px;"></textarea>
+    </section>
+  </div>
+
+  <div id="guideView" style="display:none;">
+    <section class="panel">
+      <h2>1. 수첩에 필수로 올릴 서류</h2>
+      <p>가족별로 아래 3가지만 모아두면 병원 가기 전·후로 바로 확인할 수 있어요.</p>
+      <div class="doc-card">
+        <div class="doc-title">① 보험증권 (가장 중요)</div>
+        <div class="doc-desc">계약자·피보험자, 보험료, 만기일, 가입 담보 목록과 가입금액이 적혀 있는 기본 문서예요. PDF로 저장해 두세요.</div>
+      </div>
+      <div class="doc-card">
+        <div class="doc-title">② 상품 약관 또는 보장요약표</div>
+        <div class="doc-desc">실손 공제금(예: 의원 1만 원 정액 vs 10~20% 비례)과 수술비·용종 보장 예외 조항을 따질 때 꼭 필요해요.</div>
+      </div>
+      <div class="doc-card">
+        <div class="doc-title">③ 자동차보험 가입증명서 / 증권</div>
+        <div class="doc-desc">차량번호, 만기일, 운전자 범위(부부/가족 한정), 긴급출동·담당자 연락처를 바로 꺼내 쓸 수 있어요.</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>2. 서류 발급 방법 (PDF 저장)</h2>
+      <div class="doc-card">
+        <div class="doc-title">보험사 앱에서 바로 받기</div>
+        <div class="doc-desc">현대해상·KB·삼성·롯데 등 각 보험사 앱 → 계약조회 → <strong>보험증권 발급 / PDF 저장</strong> → 카카오톡 나에게 보내기 또는 피클 채팅에 바로 첨부해 주세요.</div>
+      </div>
+      <div class="doc-card">
+        <div class="doc-title">가입한 보험을 한 번에 모를 때 (내보험다보여 / 내보험찾아줌)</div>
+        <div class="doc-desc">한국신용정보원 <strong>내보험다보여(credit4u.or.kr)</strong> 또는 생·손보협회 <strong>내보험찾아줌(cont.insure.or.kr)</strong>에서 본인인증 후 전체 가입 내역을 한눈에 확인하고 PDF로 저장할 수 있어요.</div>
+      </div>
+      <div class="doc-card">
+        <div class="doc-title">가족 서류 대신 챙길 때</div>
+        <div class="doc-desc">부모님·배우자 폰에서 보험사 앱으로 증권 PDF를 받아 카톡으로 공유받거나, 이메일 수신 주소를 용수 님 메일로 해두면 피클이 1시간마다 자동으로 챙겨 드려요.</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>3. 병원 · 청구 자주 묻는 Q&amp;A</h2>
+      <div id="qaList"></div>
+    </section>
+  </div>
+</div>
+
+<div class="bottom-bar">
+  <div class="bottom-bar-inner">
+    <button type="button" class="nav-tab active" id="navLedger"><span class="nav-ico">🛡️</span><span>보험 수첩</span></button>
+    <button type="button" class="nav-tab" id="navFamily"><span class="nav-ico">👨‍👩‍👧‍👦</span><span>가족·공유</span></button>
+    <button type="button" class="nav-tab" id="navGuide"><span class="nav-ico">📄</span><span>서류·Q&amp;A</span></button>
+  </div>
+</div>
+
+<!-- 보험 추가/수정 모달 -->
+<div class="modal-backdrop" id="policyModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="policyModalTitle">보험 등록</h3>
+      <button type="button" class="btn-ghost" id="closePolicyModal">닫기</button>
+    </div>
+    <form class="form-grid" id="policyForm">
+      <input type="hidden" id="pId">
+      <div class="field-row">
+        <div class="field">
+          <label>피보험자 (가족)</label>
+          <select id="pMember" required></select>
+        </div>
+        <div class="field">
+          <label>분류</label>
+          <select id="pCategory">
+            <option value="실손/종합">실손/종합</option>
+            <option value="자동차">자동차</option>
+            <option value="어린이/태아">어린이/태아</option>
+            <option value="미니/단기">미니/단기</option>
+            <option value="암/건강">암/건강</option>
+            <option value="운전자/기타">운전자/기타</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>보험사</label>
+          <input id="pInsurer" placeholder="예: 현대해상, KB손해보험" required>
+        </div>
+        <div class="field">
+          <label>증권번호 (선택)</label>
+          <input id="pPolicyNo" placeholder="예: L-011-1****960">
+        </div>
+      </div>
+      <div class="field">
+        <label>상품명</label>
+        <input id="pProduct" placeholder="예: 하이라이프퍼펙트종합보험" required>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>보험료 (원)</label>
+          <input id="pPremium" type="number" min="0" placeholder="예: 70440">
+        </div>
+        <div class="field">
+          <label>납입 주기</label>
+          <select id="pCycle">
+            <option value="월납">월납</option>
+            <option value="연납">연납 (일시납)</option>
+            <option value="일시납">일시납</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>시작일</label>
+          <input id="pStart" type="date">
+        </div>
+        <div class="field">
+          <label>만기일 / 갱신일</label>
+          <input id="pEnd" type="date">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>담당자 이름</label>
+          <input id="pHandlerName" placeholder="예: 박나명">
+        </div>
+        <div class="field">
+          <label>담당자 연락처</label>
+          <input id="pHandlerPhone" placeholder="예: 010-3780-3180">
+        </div>
+      </div>
+      <div class="field">
+        <label>핵심 보장 &amp; 청구 팁</label>
+        <textarea id="pTip" rows="3" placeholder="예: 외래 의원 1만 원 정액공제, 1일 25만 원 한도"></textarea>
+      </div>
+      <div class="field">
+        <label>세부 알림 설정</label>
+        <div class="check-group">
+          <label class="check-chip"><input type="checkbox" id="aD30"> 만기 30일 전</label>
+          <label class="check-chip"><input type="checkbox" id="aD7"> 만기 7일 전</label>
+          <label class="check-chip"><input type="checkbox" id="aD1"> 만기 당일</label>
+          <label class="check-chip"><input type="checkbox" id="aPay"> 납입일 알림</label>
+          <label class="check-chip"><input type="checkbox" id="aClaim"> 청구 체크</label>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:6px;">
+        <button type="button" class="btn-danger" id="btnDeletePolicy" style="display:none;">삭제</button>
+        <button type="submit" class="btn-primary" style="flex:1;">저장하기</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 가족 추가/관리 모달 -->
+<div class="modal-backdrop" id="memberModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>가족 구성원 관리</h3>
+      <button type="button" class="btn-ghost" id="closeMemberModal">닫기</button>
+    </div>
+    <form class="form-grid" id="memberForm" style="margin-bottom: 16px;">
+      <div class="field-row">
+        <div class="field">
+          <label>이름</label>
+          <input id="mName" placeholder="예: 홍길동" required>
+        </div>
+        <div class="field">
+          <label>관계</label>
+          <input id="mRel" placeholder="예: 본인, 배우자, 첫째, 아버지" required>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>생년월일 (선택)</label>
+          <input id="mBirth" type="date">
+        </div>
+        <div class="field" style="display:flex; align-items:flex-end;">
+          <button type="submit" class="btn-primary" style="width:100%;">+ 가족 추가</button>
+        </div>
+      </div>
+    </form>
+    <div id="memberManageList" style="display:flex; flex-direction:column; gap:8px;"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- 게임형 튜토리얼 모달 -->
+<div class="tut-overlay" id="tutOverlay">
+  <div class="tut-card">
+    <div class="tut-top">
+      <span class="tut-badge" id="tutStepBadge">STAGE 1 / 5</span>
+      <button type="button" class="btn-ghost" id="tutSkip">건너뛰기</button>
+    </div>
+    <div class="tut-bar"><div class="tut-bar-fill" id="tutBarFill" style="width:20%;"></div></div>
+    <div class="tut-emoji" id="tutEmoji">🛡️</div>
+    <h3 class="tut-title" id="tutTitle"></h3>
+    <p class="tut-body" id="tutBody"></p>
+    <div class="tut-mission" id="tutMission"></div>
+    <div class="tut-actions">
+      <button type="button" class="btn-secondary" id="tutPrev">이전</button>
+      <button type="button" class="btn-primary" id="tutNext">다음 퀘스트 →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const MEMBER_PREFIX = "fi_member_";
+  const POLICY_PREFIX = "fi_policy_";
+  const PERM_KEY = "fi_view_perm";
+  let isOwner = true;
+  let activeFilter = sessionStorage.getItem("fi_active_tab") || "all";
+  let currentRole = sessionStorage.getItem("fi_login_profile") || "all";
+  let pendingDeleteId = null;
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  function readByPrefix(prefix) {
+    const list = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(prefix)) {
+        try { list.push(JSON.parse(localStorage.getItem(k))); } catch (e) {}
+      }
+    }
+    return list;
+  }
+
+  function seedIfEmpty() {
+    if (readByPrefix(MEMBER_PREFIX).length > 0) return;
+    const members = [
+      { id: "m_me", name: "나", relation: "본인", birth: "", order: 1 },
+      { id: "m_spouse", name: "배우자", relation: "배우자", birth: "", order: 2 }
+    ];
+    members.forEach(m => localStorage.setItem(MEMBER_PREFIX + m.id, JSON.stringify(m)));
+    localStorage.setItem(PERM_KEY, JSON.stringify({ visibleIds: members.map(m => m.id) }));
+  }
+
+  function getMembers() {
+    return readByPrefix(MEMBER_PREFIX).sort((a, b) => (a.order || 999) - (b.order || 999));
+  }
+  function getPolicies() {
+    return readByPrefix(POLICY_PREFIX);
+  }
+  function getPerm(members) {
+    try {
+      const raw = JSON.parse(localStorage.getItem(PERM_KEY) || "null");
+      if (raw && Array.isArray(raw.visibleIds)) return raw;
+    } catch (e) {}
+    return { visibleIds: members.map(m => m.id) };
+  }
+
+  function formatWon(n) {
+    const num = Number(n) || 0;
+    return num.toLocaleString("ko-KR") + "원";
+  }
+
+  function calcDday(dateStr) {
+    if (!dateStr) return null;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const target = new Date(dateStr + "T00:00:00");
+    if (isNaN(target.getTime())) return null;
+    return Math.round((target - today) / 86400000);
+  }
+
+  function render() {
+    const members = getMembers();
+    const policies = getPolicies();
+    const perm = getPerm(members);
+    const visibleSet = new Set(perm.visibleIds);
+
+    const visibleMembers = members.filter(m => visibleSet.has(m.id));
+    const visiblePolicies = policies.filter(p => visibleSet.has(p.memberId));
+    const filteredPolicies = activeFilter === "all"
+      ? visiblePolicies
+      : visiblePolicies.filter(p => p.memberId === activeFilter);
+
+    // Stats
+    document.getElementById("statMembers").textContent = members.length + "명";
+    document.getElementById("statPolicies").textContent = visiblePolicies.length + "건";
+    let alertCount = 0;
+    let monthlyTotal = 0;
+    visiblePolicies.forEach(p => {
+      const a = p.alerts || {};
+      if (a.d30 || a.d7 || a.d1 || a.paymentDay || a.claimCheck) alertCount++;
+      const amt = Number(p.premium) || 0;
+      if (p.cycle === "월납") monthlyTotal += amt;
+      else if (p.cycle === "연납" || p.cycle === "일시납") monthlyTotal += Math.round(amt / 12);
+    });
+    document.getElementById("statAlerts").textContent = "알림 " + alertCount + "건";
+    document.getElementById("statMonthly").textContent = "월 " + formatWon(monthlyTotal);
+
+    // Tabs
+    const isAdmin = isOwner && currentRole === "all";
+    document.getElementById("navFamily").style.display = isAdmin ? "flex" : "none";
+    document.getElementById("btnAddPolicy").style.display = isAdmin ? "inline-flex" : "none";
+
+    const tabsEl = document.getElementById("memberTabs");
+    tabsEl.textContent = "";
+    if (isAdmin) {
+      const allChip = document.createElement("button");
+      allChip.type = "button";
+      allChip.className = "chip" + (activeFilter === "all" ? " active" : "");
+      allChip.textContent = "전체 (" + visiblePolicies.length + ")";
+      allChip.onclick = () => {
+        activeFilter = "all";
+        sessionStorage.setItem("fi_active_tab", "all");
+        render();
+      };
+      tabsEl.appendChild(allChip);
+
+      visibleMembers.forEach(m => {
+        const count = visiblePolicies.filter(p => p.memberId === m.id).length;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (activeFilter === m.id ? " active" : "");
+        btn.textContent = m.name + " · " + m.relation + " (" + count + ")";
+        btn.onclick = () => {
+          activeFilter = m.id;
+          sessionStorage.setItem("fi_active_tab", m.id);
+          render();
+        };
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    // Grid
+    const grid = document.getElementById("policyGrid");
+    grid.textContent = "";
+    if (filteredPolicies.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = "아직 등록된 보험이 없어요. 오른쪽 위 '+ 보험 추가'를 눌러 바로 올려 보세요.";
+      grid.appendChild(empty);
+    } else {
+      const memberMap = new Map(members.map(m => [m.id, m]));
+      filteredPolicies.forEach(p => {
+        const m = memberMap.get(p.memberId) || { name: "미지정", relation: "" };
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const head = document.createElement("div");
+        head.className = "card-head";
+
+        const left = document.createElement("div");
+        const badges = document.createElement("div");
+        badges.className = "badges";
+
+        const bMem = document.createElement("span");
+        bMem.className = "badge accent";
+        bMem.textContent = m.name + (m.relation ? " (" + m.relation + ")" : "");
+        badges.appendChild(bMem);
+
+        const bCat = document.createElement("span");
+        bCat.className = "badge";
+        bCat.textContent = p.insurer + " · " + (p.category || "보험");
+        badges.appendChild(bCat);
+
+        const dday = calcDday(p.endDate);
+        if (dday !== null && dday <= 60) {
+          const bDue = document.createElement("span");
+          bDue.className = "badge warn";
+          bDue.textContent = dday >= 0 ? "만기 D-" + dday : "만기 지남";
+          badges.appendChild(bDue);
+        }
+
+        const title = document.createElement("h3");
+        title.className = "card-title";
+        title.textContent = p.product;
+
+        left.appendChild(badges);
+        left.appendChild(title);
+        if (p.policyNo) {
+          const sub = document.createElement("div");
+          sub.className = "card-sub";
+          sub.textContent = "증권 " + p.policyNo;
+          left.appendChild(sub);
+        }
+
+        const price = document.createElement("div");
+        price.className = "price-tag";
+        price.textContent = p.premium ? (p.cycle + " " + formatWon(p.premium)) : (p.cycle || "금액 미입력");
+
+        head.appendChild(left);
+        head.appendChild(price);
+        card.appendChild(head);
+
+        const meta = document.createElement("div");
+        meta.className = "meta-rows";
+        if (p.startDate || p.endDate) {
+          const r = document.createElement("div");
+          r.className = "meta-row";
+          const k = document.createElement("span"); k.className = "meta-k"; k.textContent = "보장 기간";
+          const v = document.createElement("span"); v.className = "meta-v";
+          v.textContent = (p.startDate || "?") + " ~ " + (p.endDate || "?");
+          r.appendChild(k); r.appendChild(v); meta.appendChild(r);
+        }
+        if (p.handlerName || p.handlerPhone) {
+          const r = document.createElement("div");
+          r.className = "meta-row";
+          const k = document.createElement("span"); k.className = "meta-k"; k.textContent = "담당자";
+          const v = document.createElement("span"); v.className = "meta-v";
+          v.textContent = [p.handlerName, p.handlerPhone].filter(Boolean).join(" · ");
+          r.appendChild(k); r.appendChild(v); meta.appendChild(r);
+        }
+        if (meta.children.length > 0) card.appendChild(meta);
+
+        if (p.tip) {
+          const tip = document.createElement("div");
+          tip.className = "tip-box";
+          tip.textContent = p.tip;
+          card.appendChild(tip);
+        }
+
+        const a = p.alerts || {};
+        const pills = document.createElement("div");
+        pills.className = "alert-pills";
+        [
+          ["d30", "30일 전"],
+          ["d7", "7일 전"],
+          ["d1", "당일"],
+          ["paymentDay", "납입일"],
+          ["claimCheck", "청구체크"]
+        ].forEach(([key, label]) => {
+          const sp = document.createElement("span");
+          sp.className = "alert-pill" + (a[key] ? " on" : "");
+          sp.textContent = (a[key] ? "🔔 " : "") + label;
+          pills.appendChild(sp);
+        });
+        card.appendChild(pills);
+
+        const foot = document.createElement("div");
+        foot.className = "card-foot";
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "btn-secondary";
+        editBtn.textContent = "수정 · 알림 설정";
+        editBtn.onclick = () => openPolicyModal(p);
+        foot.appendChild(editBtn);
+
+        if (p.handlerPhone) {
+          const tel = document.createElement("a");
+          tel.className = "btn-link btn-secondary";
+          tel.href = "tel:" + p.handlerPhone.replace(/[^0-9+]/g, "");
+          tel.textContent = "담당자 전화";
+          foot.appendChild(tel);
+        }
+        card.appendChild(foot);
+        grid.appendChild(card);
+      });
+    }
+
+    // Permission checkboxes
+    const permEl = document.getElementById("permList");
+    permEl.textContent = "";
+    members.forEach(m => {
+      const checked = visibleSet.has(m.id);
+      const label = document.createElement("label");
+      label.className = "perm-item" + (checked ? " checked" : "");
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = checked;
+      cb.onchange = () => {
+        const next = new Set(perm.visibleIds);
+        if (cb.checked) next.add(m.id);
+        else next.delete(m.id);
+        localStorage.setItem(PERM_KEY, JSON.stringify({ visibleIds: Array.from(next) }));
+        if (activeFilter !== "all" && !next.has(activeFilter)) {
+          activeFilter = "all";
+        }
+        render();
+      };
+      const txt = document.createElement("span");
+      txt.textContent = m.name + " (" + m.relation + ")";
+      label.appendChild(cb);
+      label.appendChild(txt);
+      permEl.appendChild(label);
+    });
+  }
+
+  function openPolicyModal(policy) {
+    const members = getMembers();
+    const sel = document.getElementById("pMember");
+    sel.textContent = "";
+    members.forEach(m => {
+      const opt = document.createElement("option");
+      opt.value = m.id;
+      opt.textContent = m.name + " (" + m.relation + ")";
+      sel.appendChild(opt);
+    });
+
+    pendingDeleteId = null;
+    const delBtn = document.getElementById("btnDeletePolicy");
+    delBtn.textContent = "삭제";
+
+    if (policy) {
+      document.getElementById("policyModalTitle").textContent = "보험 수정";
+      document.getElementById("pId").value = policy.id;
+      sel.value = policy.memberId;
+      document.getElementById("pCategory").value = policy.category || "실손/종합";
+      document.getElementById("pInsurer").value = policy.insurer || "";
+      document.getElementById("pPolicyNo").value = policy.policyNo || "";
+      document.getElementById("pProduct").value = policy.product || "";
+      document.getElementById("pPremium").value = policy.premium || "";
+      document.getElementById("pCycle").value = policy.cycle || "월납";
+      document.getElementById("pStart").value = policy.startDate || "";
+      document.getElementById("pEnd").value = policy.endDate || "";
+      document.getElementById("pHandlerName").value = policy.handlerName || "";
+      document.getElementById("pHandlerPhone").value = policy.handlerPhone || "";
+      document.getElementById("pTip").value = policy.tip || "";
+      const a = policy.alerts || {};
+      document.getElementById("aD30").checked = !!a.d30;
+      document.getElementById("aD7").checked = !!a.d7;
+      document.getElementById("aD1").checked = !!a.d1;
+      document.getElementById("aPay").checked = !!a.paymentDay;
+      document.getElementById("aClaim").checked = !!a.claimCheck;
+      delBtn.style.display = "inline-flex";
+    } else {
+      document.getElementById("policyModalTitle").textContent = "새 보험 등록";
+      document.getElementById("policyForm").reset();
+      document.getElementById("pId").value = "";
+      if (activeFilter !== "all") sel.value = activeFilter;
+      document.getElementById("aD30").checked = true;
+      document.getElementById("aD7").checked = true;
+      document.getElementById("aD1").checked = true;
+      delBtn.style.display = "none";
+    }
+    document.getElementById("policyModal").classList.add("open");
+  }
+
+  function openMemberModal() {
+    renderMemberManageList();
+    document.getElementById("memberModal").classList.add("open");
+  }
+
+  function renderMemberManageList() {
+    const list = document.getElementById("memberManageList");
+    list.textContent = "";
+    getMembers().forEach(m => {
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:var(--bg);";
+      const info = document.createElement("span");
+      info.textContent = m.name + " · " + m.relation + (m.birth ? " (" + m.birth + ")" : "");
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "btn-danger";
+      del.textContent = "제거";
+      del.onclick = () => {
+        if (del.dataset.confirm !== "1") {
+          del.dataset.confirm = "1";
+          del.textContent = "한 번 더 누르면 삭제";
+          return;
+        }
+        localStorage.removeItem(MEMBER_PREFIX + m.id);
+        renderMemberManageList();
+        render();
+        showToast("가족 구성원을 삭제했어요");
+      };
+      row.appendChild(info);
+      row.appendChild(del);
+      list.appendChild(row);
+    });
+  }
+
+  document.getElementById("policyForm").onsubmit = (e) => {
+    e.preventDefault();
+    const id = document.getElementById("pId").value || ("p_" + Date.now());
+    const obj = {
+      id,
+      memberId: document.getElementById("pMember").value,
+      category: document.getElementById("pCategory").value,
+      insurer: document.getElementById("pInsurer").value.trim(),
+      policyNo: document.getElementById("pPolicyNo").value.trim(),
+      product: document.getElementById("pProduct").value.trim(),
+      premium: Number(document.getElementById("pPremium").value) || 0,
+      cycle: document.getElementById("pCycle").value,
+      startDate: document.getElementById("pStart").value,
+      endDate: document.getElementById("pEnd").value,
+      handlerName: document.getElementById("pHandlerName").value.trim(),
+      handlerPhone: document.getElementById("pHandlerPhone").value.trim(),
+      tip: document.getElementById("pTip").value.trim(),
+      alerts: {
+        d30: document.getElementById("aD30").checked,
+        d7: document.getElementById("aD7").checked,
+        d1: document.getElementById("aD1").checked,
+        paymentDay: document.getElementById("aPay").checked,
+        claimCheck: document.getElementById("aClaim").checked
+      }
+    };
+    localStorage.setItem(POLICY_PREFIX + id, JSON.stringify(obj));
+    document.getElementById("policyModal").classList.remove("open");
+    render();
+    showToast("보험 정보를 저장했어요");
+  };
+
+  document.getElementById("btnDeletePolicy").onclick = () => {
+    const id = document.getElementById("pId").value;
+    if (!id) return;
+    const btn = document.getElementById("btnDeletePolicy");
+    if (pendingDeleteId !== id) {
+      pendingDeleteId = id;
+      btn.textContent = "정말 삭제할까요? (재클릭)";
+      return;
+    }
+    localStorage.removeItem(POLICY_PREFIX + id);
+    document.getElementById("policyModal").classList.remove("open");
+    render();
+    showToast("보험을 삭제했어요");
+  };
+
+  document.getElementById("memberForm").onsubmit = (e) => {
+    e.preventDefault();
+    const id = "m_" + Date.now();
+    const members = getMembers();
+    const m = {
+      id,
+      name: document.getElementById("mName").value.trim(),
+      relation: document.getElementById("mRel").value.trim(),
+      birth: document.getElementById("mBirth").value,
+      order: members.length + 1
+    };
+    localStorage.setItem(MEMBER_PREFIX + id, JSON.stringify(m));
+    const perm = getPerm(members);
+    if (!perm.visibleIds.includes(id)) {
+      perm.visibleIds.push(id);
+      localStorage.setItem(PERM_KEY, JSON.stringify(perm));
+    }
+    document.getElementById("memberForm").reset();
+    renderMemberManageList();
+    render();
+    showToast("가족 구성원을 추가했어요");
+  };
+
+  document.getElementById("btnCopySummary").onclick = () => {
+    const members = getMembers();
+    const perm = getPerm(members);
+    const visibleSet = new Set(perm.visibleIds);
+    const memberMap = new Map(members.map(m => [m.id, m]));
+    const lines = ["[우리 가족 보험 정리]"];
+    getPolicies().filter(p => visibleSet.has(p.memberId)).forEach(p => {
+      const m = memberMap.get(p.memberId);
+      const who = m ? (m.name + "(" + m.relation + ")") : "가족";
+      const amt = p.premium ? (" · " + p.cycle + " " + formatWon(p.premium)) : "";
+      lines.push("- " + who + ": " + p.insurer + " " + p.product + amt);
+      if (p.tip) lines.push("  팁: " + p.tip);
+    });
+    const box = document.getElementById("summaryBox");
+    box.value = lines.join("\n");
+    box.style.display = "block";
+    box.focus();
+    box.select();
+    showToast("아래 상자를 길게 눌러 복사하세요!");
+  };
+
+  document.getElementById("btnAddPolicy").onclick = () => openPolicyModal(null);
+  document.getElementById("btnManageMembers").onclick = openMemberModal;
+  document.getElementById("closePolicyModal").onclick = () => document.getElementById("policyModal").classList.remove("open");
+  document.getElementById("closeMemberModal").onclick = () => document.getElementById("memberModal").classList.remove("open");
+
+  const QA_ITEMS = [
+    {
+      q: "내시경·용종 제거 후 실비 청구할 때 병원 서류 뭐 떼야 하나요?",
+      a: "1) 진료비 영수증 2) 진료비 세부산정내역서(비급여·수면비·검사비 항목 확인용) 3) 조직검사 결과지 또는 내시경 결과지(용종 제거·진단코드 확인) 4) 수술비 특약(용종플러스 등) 청구 시 '수술확인서' 또는 '진단명·수술명이 적힌 진료확인서'가 필요해요."
+    },
+    {
+      q: "단순 건강검진도 실비 청구가 되나요?",
+      a: "아무 증상 없이 받는 단순 예방 검진은 실비가 안 돼요. 다만 소화불량·복통 등 증상으로 의사를 만나 진료 후 의사가 검사를 권해 진행하거나, 검진 중 용종을 떼고 조직검사를 한 경우는 청구 대상이 됩니다."
+    },
+    {
+      q: "위내시경이랑 대장내시경은 같은 날 받는 게 좋나요, 따로 받나요?",
+      a: "통원 실비 1일 한도(예: 25만 원)가 있는 보험이라면 비급여 수면비·용종 절제 비용이 25만 원을 넘길 수 있어서 날짜를 하루씩 나누는 편이 환급액이 더 커집니다."
+    },
+    {
+      q: "가족이 이 수첩을 같이 보거나 수정하려면 어떻게 하나요?",
+      a: "오른쪽 위 '⋯ → 공유'에서 피클을 쓰는 가족은 '초대'로 같이 쓰기/보기만 하기를 고를 수 있고, 카톡으로 보내려면 '보기 전용 링크'를 켜서 링크를 보내면 됩니다."
+    },
+    {
+      q: "새 보험 증권을 받았는데 수첩에 어떻게 올리나요?",
+      a: "수첩 오른쪽 위 '+ 보험 추가'로 직접 입력하시거나, 피클 채팅방에 증권 PDF/캡처를 그냥 던져 주시면 제가 약관·공제금까지 읽어서 수첩에 채워 드려요."
+    }
+  ];
+
+  function renderQa() {
+    const qaEl = document.getElementById("qaList");
+    if (!qaEl || qaEl.children.length > 0) return;
+    QA_ITEMS.forEach((item, idx) => {
+      const wrap = document.createElement("div");
+      wrap.className = "qa-item" + (idx === 0 ? " open" : "");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "qa-q";
+      const qSpan = document.createElement("span");
+      qSpan.textContent = "Q. " + item.q;
+      const arrow = document.createElement("span");
+      arrow.textContent = idx === 0 ? "▲" : "▼";
+      btn.appendChild(qSpan);
+      btn.appendChild(arrow);
+      const ans = document.createElement("div");
+      ans.className = "qa-a";
+      ans.textContent = item.a;
+      btn.onclick = () => {
+        const isOpen = wrap.classList.toggle("open");
+        arrow.textContent = isOpen ? "▲" : "▼";
+      };
+      wrap.appendChild(btn);
+      wrap.appendChild(ans);
+      qaEl.appendChild(wrap);
+    });
+  }
+
+  function switchView(mode) {
+    const v = mode === "family" || mode === "guide" ? mode : "ledger";
+    document.getElementById("ledgerView").style.display = v === "ledger" ? "block" : "none";
+    document.getElementById("familyView").style.display = v === "family" ? "block" : "none";
+    document.getElementById("guideView").style.display = v === "guide" ? "block" : "none";
+    document.getElementById("navLedger").classList.toggle("active", v === "ledger");
+    document.getElementById("navFamily").classList.toggle("active", v === "family");
+    document.getElementById("navGuide").classList.toggle("active", v === "guide");
+    sessionStorage.setItem("fi_view_mode", v);
+  }
+  document.getElementById("navLedger").onclick = () => switchView("ledger");
+  document.getElementById("navFamily").onclick = () => switchView("family");
+  document.getElementById("navGuide").onclick = () => switchView("guide");
+
+  const TUT_STEPS = [
+    {
+      emoji: "🛡️",
+      title: "1단계 · 가족별 보험 한눈에 보기",
+      body: "첫 탭에서는 가족 필터 칩을 눌러 사람별 보험 카드만 깔끔하게 볼 수 있어요.",
+      mission: "미션: 카드에서 담당자 전화 버튼으로 바로 연결할 수도 있어요!",
+      view: "ledger",
+      targetId: "memberTabs"
+    },
+    {
+      emoji: "📄",
+      title: "2단계 · 새 보험 올리기 & 알림 켜기",
+      body: "오른쪽 위 '+ 보험'을 눌러 직접 등록하거나, 각 카드의 '수정 · 알림 설정'에서 만기·납입일 알림을 켤 수 있어요.",
+      mission: "미션: 피클 채팅방에 증권 PDF를 보내시면 제가 대신 채워 드려요.",
+      view: "ledger",
+      targetId: "btnAddPolicy"
+    },
+    {
+      emoji: "👨‍👩‍👧‍👦",
+      title: "3단계 · 가족 추가 & 공개 범위",
+      body: "'가족·공유' 탭에서 인원 제한 없이 가족을 추가하고, 공유할 때 보일 가족만 체크해 좁힐 수 있어요.",
+      mission: "미션: 카톡 요약 복사나 피클 알림 동기화도 이 탭에 모여 있어요.",
+      view: "family",
+      targetId: "navFamily"
+    },
+    {
+      emoji: "🎓",
+      title: "4단계 · 필수 서류 & 청구 Q&A",
+      body: "'서류·Q&A' 탭에 꼭 올릴 서류 3가지, PDF 발급법, 내시경·용종 청구 팁까지 정리해 뒀어요.",
+      mission: "튜토리얼 클리어! 언제든 위 '?' 버튼으로 다시 볼 수 있어요.",
+      view: "guide",
+      targetId: "navGuide"
+    }
+  ];
+
+  let tutIdx = 0;
+  function clearSpotlight() {
+    document.querySelectorAll(".tut-spotlight").forEach(el => el.classList.remove("tut-spotlight"));
+  }
+  function renderTutorial() {
+    clearSpotlight();
+    const s = TUT_STEPS[tutIdx];
+    switchView(s.view);
+    document.getElementById("tutStepBadge").textContent = "STAGE " + (tutIdx + 1) + " / " + TUT_STEPS.length;
+    document.getElementById("tutBarFill").style.width = (((tutIdx + 1) / TUT_STEPS.length) * 100) + "%";
+    document.getElementById("tutEmoji").textContent = s.emoji;
+    document.getElementById("tutTitle").textContent = s.title;
+    document.getElementById("tutBody").textContent = s.body;
+    document.getElementById("tutMission").textContent = s.mission;
+    document.getElementById("tutPrev").style.visibility = tutIdx === 0 ? "hidden" : "visible";
+    document.getElementById("tutNext").textContent = tutIdx === TUT_STEPS.length - 1 ? "클리어! 시작하기 🎉" : "다음 →";
+    const target = document.getElementById(s.targetId);
+    if (target) {
+      target.classList.add("tut-spotlight");
+      target.scrollIntoView({ behavior: "instant", block: "center" });
+      const rect = target.getBoundingClientRect();
+      document.getElementById("tutOverlay").classList.toggle("top-pos", rect.top > window.innerHeight * 0.45);
+    }
+  }
+  function openTutorial() {
+    tutIdx = 0;
+    document.getElementById("tutOverlay").classList.add("open");
+    renderTutorial();
+  }
+  function closeTutorial() {
+    clearSpotlight();
+    document.getElementById("tutOverlay").classList.remove("open");
+    sessionStorage.setItem("fi_tut_seen", "1");
+    switchView("ledger");
+  }
+  document.getElementById("btnTutorial").onclick = openTutorial;
+  document.getElementById("tutSkip").onclick = closeTutorial;
+  document.getElementById("tutPrev").onclick = () => {
+    if (tutIdx > 0) { tutIdx--; renderTutorial(); }
+  };
+  document.getElementById("tutNext").onclick = () => {
+    if (tutIdx < TUT_STEPS.length - 1) { tutIdx++; renderTutorial(); }
+    else { closeTutorial(); showToast("튜토리얼 완료! 이제 수첩을 써 보세요 🎉"); }
+  };
+
+  function renderSplashProfiles() {
+    const sel = document.getElementById("splashProfileSelect");
+    if (!sel) return;
+    sel.textContent = "";
+    const members = getMembers();
+    const perm = getPerm(members);
+    const visibleSet = new Set(perm.visibleIds);
+    const visibleMembers = members.filter(m => visibleSet.has(m.id));
+
+    if (isOwner) {
+      const allOpt = document.createElement("option");
+      allOpt.value = "all";
+      allOpt.textContent = "가족 전체 (관리자)";
+      sel.appendChild(allOpt);
+    }
+    visibleMembers.forEach(m => {
+      const opt = document.createElement("option");
+      opt.value = m.id;
+      opt.textContent = m.name + " (" + m.relation + ")";
+      sel.appendChild(opt);
+    });
+
+    const savedProfile = sessionStorage.getItem("fi_login_profile");
+    if (isOwner && (!savedProfile || savedProfile === "all")) {
+      sel.value = "all";
+    } else if (savedProfile && visibleMembers.some(m => m.id === savedProfile)) {
+      sel.value = savedProfile;
+    } else if (visibleMembers.length > 0) {
+      sel.value = visibleMembers[0].id;
+    }
+    currentRole = sel.value || (visibleMembers[0] ? visibleMembers[0].id : "all");
+    activeFilter = currentRole;
+
+    sel.onchange = () => {
+      currentRole = sel.value;
+      sessionStorage.setItem("fi_login_profile", sel.value);
+      activeFilter = sel.value;
+      sessionStorage.setItem("fi_active_tab", sel.value);
+    };
+  }
+  function enterApp(startTut) {
+    const sel = document.getElementById("splashProfileSelect");
+    currentRole = sel ? sel.value : (isOwner ? "all" : "");
+    if (!isOwner && currentRole === "all") {
+      const m = getMembers()[0];
+      currentRole = m ? m.id : "";
+    }
+    activeFilter = currentRole;
+    sessionStorage.setItem("fi_login_profile", currentRole);
+    sessionStorage.setItem("fi_active_tab", currentRole);
+
+    document.getElementById("splashScreen").classList.add("hidden");
+    switchView("ledger");
+    render();
+    if (startTut) openTutorial();
+  }
+  document.getElementById("btnSplashStart").onclick = () => enterApp(false);
+  document.getElementById("btnShowSplash").onclick = () => {
+    renderSplashProfiles();
+    document.getElementById("splashScreen").classList.remove("hidden");
+  };
+
+  seedIfEmpty();
+  renderQa();
+  renderSplashProfiles();
+  render();
+  /* GitHub Pages static mode */
+  if (sessionStorage.getItem("fi_view_mode") === "guide") switchView("guide");
+  else if (sessionStorage.getItem("fi_view_mode") === "family") switchView("family");
+})();
+</script>
+</body>
+</html>
