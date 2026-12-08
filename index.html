@@ -1175,7 +1175,7 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "chip" + (activeFilter === m.id ? " active" : "");
-        btn.textContent = m.name + " · " + m.relation + " (" + count + ")";
+        btn.textContent = m.name + " (" + count + ")";
         btn.onclick = () => {
           activeFilter = m.id;
           sessionStorage.setItem("fi_active_tab", m.id);
@@ -1209,7 +1209,7 @@
 
         const bMem = document.createElement("span");
         bMem.className = "badge accent";
-        bMem.textContent = m.name + (m.relation ? " (" + m.relation + ")" : "");
+        bMem.textContent = m.name;
         badges.appendChild(bMem);
 
         const bCat = document.createElement("span");
@@ -1332,7 +1332,7 @@
         render();
       };
       const txt = document.createElement("span");
-      txt.textContent = m.name + " (" + m.relation + ")";
+      txt.textContent = m.name;
       label.appendChild(cb);
       label.appendChild(txt);
       permEl.appendChild(label);
@@ -1346,7 +1346,7 @@
     members.forEach(m => {
       const opt = document.createElement("option");
       opt.value = m.id;
-      opt.textContent = m.name + " (" + m.relation + ")";
+      opt.textContent = m.name;
       sel.appendChild(opt);
     });
 
@@ -1401,7 +1401,7 @@
       const row = document.createElement("div");
       row.style.cssText = "display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:var(--bg);";
       const info = document.createElement("span");
-      info.textContent = m.name + " · " + m.relation + (m.birth ? " (" + m.birth + ")" : "");
+      info.textContent = m.name + (m.birth ? " (" + m.birth + ")" : "");
       const del = document.createElement("button");
       del.type = "button";
       del.className = "btn-danger";
@@ -1500,7 +1500,7 @@
     const lines = ["[우리 가족 보험 정리]"];
     getPolicies().filter(p => visibleSet.has(p.memberId)).forEach(p => {
       const m = memberMap.get(p.memberId);
-      const who = m ? (m.name + "(" + m.relation + ")") : "가족";
+      const who = m ? m.name : "가족";
       const amt = p.premium ? (" · " + p.cycle + " " + formatWon(p.premium)) : "";
       lines.push("- " + who + ": " + p.insurer + " " + p.product + amt);
       if (p.tip) lines.push("  팁: " + p.tip);
@@ -1681,7 +1681,7 @@
     visibleMembers.forEach(m => {
       const opt = document.createElement("option");
       opt.value = m.id;
-      opt.textContent = m.name + " (" + m.relation + ")";
+      opt.textContent = m.name;
       sel.appendChild(opt);
     });
 
