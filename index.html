@@ -1273,7 +1273,7 @@
         <label>세부 보장 · 약관 메모 (보험명 클릭 시 펼쳐짐)</label>
         <textarea id="pDetailText" rows="3" placeholder="예: 질병통원실손(외래) 의원 1만 원 공제 / 특정질병수술(남성) 200만 원"></textarea>
       </div>
-      <div class="field">
+      <div class="field" id="loginMemoField">
         <label>관리자 전용 로그인 메모 (가족 화면엔 숨김)</label>
         <div class="check-group" style="margin-bottom:6px;">
           <label class="check-chip"><input type="checkbox" id="lKakao"> 카카오 로그인</label>
@@ -1608,7 +1608,7 @@
 
     // Tabs
     document.getElementById("navFamily").style.display = isAdmin ? "flex" : "none";
-    document.getElementById("btnAddPolicy").style.display = isAdmin ? "inline-flex" : "none";
+    document.getElementById("btnAddPolicy").style.display = "inline-flex";
 
     const tabsEl = document.getElementById("memberTabs");
     tabsEl.textContent = "";
@@ -1815,14 +1815,12 @@
 
         const foot = document.createElement("div");
         foot.className = "card-foot";
-        if (isAdmin) {
-          const editBtn = document.createElement("button");
-          editBtn.type = "button";
-          editBtn.className = "btn-secondary";
-          editBtn.textContent = "수정 · 알림 설정";
-          editBtn.onclick = () => openPolicyModal(p);
-          foot.appendChild(editBtn);
-        }
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "btn-secondary";
+        editBtn.textContent = "수정 · 알림 설정";
+        editBtn.onclick = () => openPolicyModal(p);
+        foot.appendChild(editBtn);
 
         const insurerUrl = resolveInsurerUrl(p);
         if (insurerUrl) {
@@ -2260,15 +2258,19 @@
   });
 
   function openPolicyModal(policy) {
+    const isAdmin = isOwner && currentRole === "all";
     const members = getMembers();
+    const targetMembers = isAdmin ? members : members.filter(m => m.id === currentRole);
     const sel = document.getElementById("pMember");
     sel.textContent = "";
-    members.forEach(m => {
+    (targetMembers.length > 0 ? targetMembers : members).forEach(m => {
       const opt = document.createElement("option");
       opt.value = m.id;
       opt.textContent = m.name;
       sel.appendChild(opt);
     });
+    const loginField = document.getElementById("loginMemoField");
+    if (loginField) loginField.style.display = isAdmin ? "block" : "none";
 
     pendingDeleteId = null;
     const delBtn = document.getElementById("btnDeletePolicy");
