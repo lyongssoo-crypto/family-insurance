@@ -575,6 +575,42 @@
   }
   .detail-list li { margin-bottom: 4px; }
   .detail-list li:last-child { margin-bottom: 0; }
+  .diag-search-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .diag-search-row input {
+    flex: 1;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    font-size: 13.5px;
+  }
+  .diag-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .diag-chip {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .diag-chip.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
   .alert-pills {
     display: flex;
     flex-wrap: wrap;
@@ -939,9 +975,48 @@
   <div id="analysisView" style="display:none;">
     <div class="tabs" id="analysisMemberTabs"></div>
     <section class="panel">
+      <h2>🔍 진단명 · 약관 검색</h2>
+      <p>진단명이나 증상(예: 용종, 오십견, 위궤양, 고지혈증)을 검색하면 내 보험 약관상 보장 여부와 필요 서류를 바로 보여줘요.</p>
+      <div class="diag-search-row">
+        <input id="diagQuery" type="search" placeholder="진단명, 질병코드(K25), 증상 입력">
+        <button type="button" class="btn-primary" id="btnDiagSearch">검색</button>
+      </div>
+      <div class="diag-chips" id="diagChips">
+        <button type="button" class="diag-chip" data-q="용종">용종</button>
+        <button type="button" class="diag-chip" data-q="위궤양">위·십이지장궤양</button>
+        <button type="button" class="diag-chip" data-q="소화불량">위염·소화불량</button>
+        <button type="button" class="diag-chip" data-q="어깨">어깨·오십견</button>
+        <button type="button" class="diag-chip" data-q="고지혈증">이상지질·고지혈증</button>
+        <button type="button" class="diag-chip" data-q="골절">골절·상해</button>
+        <button type="button" class="diag-chip" data-q="암">암·뇌·심장</button>
+      </div>
+      <div id="diagResultBox"></div>
+    </section>
+
+    <section class="panel">
       <h2 id="analysisTitle">보장 내용 분석</h2>
       <p id="analysisSub">등록된 보험 증권·담보를 기준으로 핵심 보장 보유 현황을 점검했어요.</p>
       <div id="analysisCovList"></div>
+    </section>
+
+    <section class="panel">
+      <h2>💰 납부금액 · 할증/인상 비교</h2>
+      <p>현재 보험료와 직전 납부금액을 비교해 인상·할증률(%)과 연간 납부액을 확인해요.</p>
+      <div id="paymentCompareBox" style="margin-bottom:12px;"></div>
+      <div class="alt-card">
+        <div class="alt-title" style="margin-bottom:6px;">⚡ 빠른 인상 · 할증률 계산기</div>
+        <div class="field-row" style="margin-bottom:6px;">
+          <div class="field">
+            <label>이전 납부금액 (원)</label>
+            <input id="calcPrev" type="number" min="0" placeholder="예: 65000">
+          </div>
+          <div class="field">
+            <label>현재 납부금액 (원)</label>
+            <input id="calcCurr" type="number" min="0" placeholder="예: 70440">
+          </div>
+        </div>
+        <div id="calcRateResult" style="font-size:13px; font-weight:700; color:var(--accent);">금액을 입력하면 인상·할증률(%)을 바로 계산해요.</div>
+      </div>
     </section>
 
     <section class="panel">
@@ -1140,9 +1215,15 @@
       </div>
       <div class="field-row">
         <div class="field">
-          <label>보험료 (원)</label>
+          <label>현재 보험료 (원)</label>
           <input id="pPremium" type="number" min="0" placeholder="예: 70440">
         </div>
+        <div class="field">
+          <label>이전 납부금액 (원·선택)</label>
+          <input id="pPrevPremium" type="number" min="0" placeholder="입력 시 인상률 자동 계산">
+        </div>
+      </div>
+      <div class="field-row">
         <div class="field">
           <label>납입 주기</label>
           <select id="pCycle">
@@ -1150,6 +1231,10 @@
             <option value="연납">연납 (일시납)</option>
             <option value="일시납">일시납</option>
           </select>
+        </div>
+        <div class="field">
+          <label>할증 · 인상 메모 (선택)</label>
+          <input id="pRateMemo" placeholder="예: 3년 실손 갱신 / 무사고 할인">
         </div>
       </div>
       <div class="field-row">
@@ -1903,7 +1988,266 @@
       row.appendChild(b);
       listEl.appendChild(row);
     });
+
+    renderPaymentCompare(mPolicies);
+    renderDiagSearch();
   }
+
+  function renderPaymentCompare(mPolicies) {
+    const box = document.getElementById("paymentCompareBox");
+    if (!box) return;
+    box.textContent = "";
+    if (!mPolicies || mPolicies.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "cov-desc";
+      empty.textContent = "등록된 보험이 아직 없어요. 보험을 추가하면 연간 납부액과 인상률을 바로 비교해 드려요.";
+      box.appendChild(empty);
+      return;
+    }
+
+    let totalAnnual = 0;
+    mPolicies.forEach(p => {
+      const curr = Number(p.premium) || 0;
+      const prev = Number(p.prevPremium) || 0;
+      const annual = p.cycle === "월납" ? curr * 12 : curr;
+      totalAnnual += annual;
+
+      const card = document.createElement("div");
+      card.className = "alt-card";
+
+      const head = document.createElement("div");
+      head.className = "alt-head";
+      const t = document.createElement("span");
+      t.className = "alt-title";
+      t.textContent = p.insurer + " · " + p.product;
+
+      const badge = document.createElement("span");
+      if (curr > 0 && prev > 0) {
+        const diff = curr - prev;
+        const pct = ((diff / prev) * 100).toFixed(1);
+        badge.className = "cov-badge " + (diff > 0 ? "miss" : (diff < 0 ? "ok" : "warn"));
+        badge.textContent = (diff > 0 ? "+" : "") + pct + "% (" + (diff > 0 ? "+" : "") + formatWon(diff) + ")";
+      } else {
+        badge.className = "cov-badge warn";
+        badge.textContent = curr > 0 ? (p.cycle + " " + formatWon(curr)) : "금액 미입력";
+      }
+      head.appendChild(t);
+      head.appendChild(badge);
+      card.appendChild(head);
+
+      const desc = document.createElement("div");
+      desc.className = "cov-desc";
+      const parts = [];
+      parts.push("현재: " + (curr > 0 ? (p.cycle + " " + formatWon(curr) + " (연 약 " + formatWon(annual) + ")") : "미입력"));
+      if (prev > 0) parts.push("이전: " + formatWon(prev));
+      else parts.push("이전 금액 미입력 (수정에서 입력 시 인상률 자동 표시)");
+      if (p.rateMemo) parts.push("메모: " + p.rateMemo);
+      desc.textContent = parts.join(" · ");
+      card.appendChild(desc);
+
+      if (isOwner && currentRole === "all") {
+        const links = document.createElement("div");
+        links.className = "alt-links";
+        links.style.marginTop = "6px";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-secondary";
+        btn.style.fontSize = "12px";
+        btn.style.padding = "5px 10px";
+        btn.textContent = "이전 금액 · 할증 메모 입력";
+        btn.onclick = () => openPolicyModal(p);
+        links.appendChild(btn);
+        card.appendChild(links);
+      }
+      box.appendChild(card);
+    });
+
+    const sumRow = document.createElement("div");
+    sumRow.style.cssText = "font-size:13px; font-weight:700; color:var(--text); padding:6px 4px 0;";
+    sumRow.textContent = "연간 총 납입 예상액: 약 " + formatWon(totalAnnual);
+    box.appendChild(sumRow);
+  }
+
+  function updateQuickRateCalc() {
+    const prev = Number(document.getElementById("calcPrev")?.value) || 0;
+    const curr = Number(document.getElementById("calcCurr")?.value) || 0;
+    const res = document.getElementById("calcRateResult");
+    if (!res) return;
+    if (prev <= 0 || curr <= 0) {
+      res.style.color = "var(--accent)";
+      res.textContent = "금액을 입력하면 인상·할증률(%)을 바로 계산해요.";
+      return;
+    }
+    const diff = curr - prev;
+    const pct = ((diff / prev) * 100).toFixed(1);
+    const label = diff > 0 ? "인상(할증)" : (diff < 0 ? "인하(할인)" : "변동 없음");
+    res.style.color = diff > 0 ? "#b91c1c" : (diff < 0 ? "#0f766e" : "var(--text)");
+    res.textContent = "차액 " + (diff > 0 ? "+" : "") + formatWon(diff) + " · " + (diff > 0 ? "+" : "") + pct + "% " + label;
+  }
+  document.getElementById("calcPrev")?.addEventListener("input", updateQuickRateCalc);
+  document.getElementById("calcCurr")?.addEventListener("input", updateQuickRateCalc);
+
+  const DIAG_GUIDE = [
+    {
+      keys: ["용종", "폴립", "내시경", "대장", "D12", "K63", "K31"],
+      title: "대장 · 위 용종 제거 (D12 / K63.5)",
+      silson: "실손(Hi1106): 외래 실비 적용 가능 (의원 1만 원 · 병원 1.5만 원 정액공제, 1일 25만 원 한도)",
+      surgery: "수술비(Hi1106): 정액 수술비 없음 (특정질병수술은 K25~K27 궤양까지만 해당)",
+      docs: "진료비 영수증, 세부산정내역서, 조직검사결과지, 수술확인서(용종플러스 청구 시)"
+    },
+    {
+      keys: ["궤양", "위궤양", "십이지장", "K25", "K26", "K27"],
+      title: "위 · 십이지장궤양 (K25 ~ K27)",
+      silson: "실손(Hi1106): 외래 · 입원 실손의료비 보장 대상",
+      surgery: "수술비(Hi1106): 특정질병수술(남성) 200만 원 지급 대상 (약관 [별표21] 포함, 수술 정의 충족 시)",
+      docs: "진단서(질병코드 K25~K27), 수술확인서, 진료비 영수증, 세부산정내역서"
+    },
+    {
+      keys: ["소화불량", "위염", "역류성", "식도염", "K21", "K29", "K30"],
+      title: "위염 · 식도염 · 소화불량 (K21 / K29 / K30)",
+      silson: "실손(Hi1106): 증상 진료 후 의사 처방으로 시행한 위·대장 내시경은 실비 청구 가능 (단순 예방 검진 제외)",
+      surgery: "수술비: 해당 없음 (치료 중 용종 제거 시에도 Hi1106 정액 수술비는 미해당)",
+      docs: "진료비 영수증, 세부산정내역서, 초진차트 또는 진료확인서(증상 소견)"
+    },
+    {
+      keys: ["어깨", "오십견", "회전근개", "관절", "근육통", "M75", "도수"],
+      title: "어깨 통증 · 오십견 · 회전근개 (M75)",
+      silson: "실손(Hi1106): 외래 진료·약제·주사·X-ray·MRI(의사 소견 시) 실비 청구 가능 (의원 1만 원 공제)",
+      surgery: "수술비: 회전근개 파열 수술 등은 일반 상해/질병 수술비 특약 유무에 따라 달라 약관 원문 확인 필요",
+      docs: "진료비 영수증, 세부산정내역서, 의사 소견서 또는 영상판독지(MRI 시)"
+    },
+    {
+      keys: ["고지혈증", "이상지질", "콜레스테롤", "E78"],
+      title: "이상지질혈증 · 고지혈증 (E78)",
+      silson: "실손(Hi1106): 2차 검진 후 질병 진단·약 처방·추적 혈액검사는 외래 실비 대상 (단순 검진만은 제외)",
+      surgery: "수술비: 해당 없음",
+      docs: "진료비 영수증, 세부산정내역서, 처방전"
+    },
+    {
+      keys: ["골절", "염좌", "타박상", "상해", "깁스", "S0", "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9"],
+      title: "골절 · 상해 · 깁스 치료 (S코드)",
+      silson: "실손(Hi1106): 상해 외래·입원 실손의료비 적용",
+      surgery: "특약 확인: Hi1106 증권상 골절진단비·깁스치료비·상해수술비 특약 가입금액 확인 권장",
+      docs: "진단서 또는 통원확인서(질병분류기호 포함), 영수증, 세부산정내역서"
+    },
+    {
+      keys: ["암", "뇌", "뇌졸중", "심장", "심근경색", "협심증", "C", "I6", "I2"],
+      title: "암 · 뇌혈관 · 심장 질환 (C / I60~I69 / I20~I25)",
+      silson: "실손(Hi1106): 입원·통원 실손의료비 보장 (급여/비급여 한도 내)",
+      surgery: "진단비·수술비: Hi1106 기본플랜 외 별도 3대 진단비 특약 가입 여부를 '내보험다보여' 또는 증권 특약표에서 확인 필요",
+      docs: "조직검사결과지 또는 영상판독지, 진단서, 입퇴원확인서, 영수증"
+    }
+  ];
+
+  function renderDiagSearch() {
+    const input = document.getElementById("diagQuery");
+    const box = document.getElementById("diagResultBox");
+    if (!input || !box) return;
+    const q = input.value.trim();
+
+    document.querySelectorAll("#diagChips .diag-chip").forEach(ch => {
+      ch.classList.toggle("active", q !== "" && ch.dataset.q === q);
+    });
+
+    if (!q) {
+      box.textContent = "";
+      return;
+    }
+
+    const ql = q.toLowerCase();
+    const matchedGuides = DIAG_GUIDE.filter(g =>
+      g.title.toLowerCase().includes(ql) ||
+      g.keys.some(k => k.toLowerCase().includes(ql) || ql.includes(k.toLowerCase())) ||
+      g.silson.toLowerCase().includes(ql) ||
+      g.surgery.toLowerCase().includes(ql)
+    );
+
+    const policies = getPolicies();
+    const matchedPolicies = policies.filter(p => {
+      const text = [p.product, p.insurer, p.tip, p.detailText].join(" ").toLowerCase();
+      return text.includes(ql);
+    });
+
+    box.textContent = "";
+    if (matchedGuides.length === 0 && matchedPolicies.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "alt-card";
+      empty.innerHTML = `<div class="alt-title" style="margin-bottom:4px;">'${q.replace(/[<>&]/g, "")}'에 대한 내장 약관 메모가 없어요</div>
+        <div class="alt-desc">피클에게 진단명을 알려주시면 실제 약관 PDF(336쪽)에서 해당 질병코드·보장 여부를 바로 찾아드릴게요.</div>
+        <div class="alt-links"><a class="btn-link btn-primary" href="prompt:진단명 '${encodeURIComponent(q).replace(/%/g, "")}'이 내 보험 약관에서 보장되는지 확인해 줘">💬 피클에게 약관 확인 맡기기</a></div>`;
+      const linkEl = empty.querySelector("a");
+      if (linkEl) linkEl.href = "prompt:진단명 '" + q + "'이 내 보험 약관에서 보장되는지 확인해 줘";
+      box.appendChild(empty);
+      return;
+    }
+
+    matchedGuides.forEach(g => {
+      const card = document.createElement("div");
+      card.className = "alt-card";
+      const t = document.createElement("div");
+      t.className = "alt-title";
+      t.style.marginBottom = "6px";
+      t.textContent = "📋 " + g.title;
+
+      const ul = document.createElement("ul");
+      ul.className = "detail-list";
+      [g.silson, g.surgery, "필요 서류: " + g.docs].forEach(line => {
+        const li = document.createElement("li");
+        li.textContent = line;
+        ul.appendChild(li);
+      });
+
+      const links = document.createElement("div");
+      links.className = "alt-links";
+      const ask = document.createElement("a");
+      ask.className = "btn-link btn-secondary";
+      ask.href = "prompt:'" + g.title + "' 관련해서 내 보험 약관 세부 조건과 필요 서류를 더 자세히 알려줘";
+      ask.textContent = "💬 피클에게 자세히 묻기";
+      links.appendChild(ask);
+
+      card.appendChild(t);
+      card.appendChild(ul);
+      card.appendChild(links);
+      box.appendChild(card);
+    });
+
+    if (matchedPolicies.length > 0) {
+      const pCard = document.createElement("div");
+      pCard.className = "alt-card";
+      const pt = document.createElement("div");
+      pt.className = "alt-title";
+      pt.style.marginBottom = "6px";
+      pt.textContent = "🛡️ 등록된 내 보험 중 '" + q + "' 언급 상품 (" + matchedPolicies.length + "건)";
+      const ul = document.createElement("ul");
+      ul.className = "detail-list";
+      matchedPolicies.forEach(p => {
+        const li = document.createElement("li");
+        li.textContent = p.insurer + " · " + p.product + (p.tip ? " — " + p.tip : "");
+        ul.appendChild(li);
+      });
+      pCard.appendChild(pt);
+      pCard.appendChild(ul);
+      box.appendChild(pCard);
+    }
+  }
+
+  const diagInputEl = document.getElementById("diagQuery");
+  const diagBtnEl = document.getElementById("btnDiagSearch");
+  if (diagInputEl) {
+    diagInputEl.addEventListener("input", renderDiagSearch);
+    diagInputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); renderDiagSearch(); }
+    });
+  }
+  if (diagBtnEl) diagBtnEl.onclick = renderDiagSearch;
+  document.querySelectorAll("#diagChips .diag-chip").forEach(ch => {
+    ch.onclick = () => {
+      if (diagInputEl) {
+        diagInputEl.value = ch.dataset.q || "";
+        renderDiagSearch();
+      }
+    };
+  });
 
   function openPolicyModal(policy) {
     const members = getMembers();
@@ -1929,7 +2273,9 @@
       document.getElementById("pPolicyNo").value = policy.policyNo || "";
       document.getElementById("pProduct").value = policy.product || "";
       document.getElementById("pPremium").value = policy.premium || "";
+      document.getElementById("pPrevPremium").value = policy.prevPremium || "";
       document.getElementById("pCycle").value = policy.cycle || "월납";
+      document.getElementById("pRateMemo").value = policy.rateMemo || "";
       document.getElementById("pStart").value = policy.startDate || "";
       document.getElementById("pEnd").value = policy.endDate || "";
       document.getElementById("pHandlerName").value = policy.handlerName || "";
@@ -2011,7 +2357,9 @@
       policyNo: document.getElementById("pPolicyNo").value.trim(),
       product: document.getElementById("pProduct").value.trim(),
       premium: Number(document.getElementById("pPremium").value) || 0,
+      prevPremium: Number(document.getElementById("pPrevPremium").value) || 0,
       cycle: document.getElementById("pCycle").value,
+      rateMemo: document.getElementById("pRateMemo").value.trim(),
       startDate: document.getElementById("pStart").value,
       endDate: document.getElementById("pEnd").value,
       handlerName: document.getElementById("pHandlerName").value.trim(),
