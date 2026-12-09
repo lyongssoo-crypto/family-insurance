@@ -1724,18 +1724,12 @@
         title.textContent = p.product;
         const expPill = document.createElement("span");
         expPill.className = "card-expand-pill";
-        expPill.textContent = isExpanded ? "접기 ▲" : "상세·약관 ▼";
+        expPill.textContent = isExpanded ? "접기 ▲" : "펼치기 ▼";
         titleBtn.appendChild(title);
         titleBtn.appendChild(expPill);
 
         left.appendChild(badges);
         left.appendChild(titleBtn);
-        if (p.policyNo) {
-          const sub = document.createElement("div");
-          sub.className = "card-sub";
-          sub.textContent = "증권 " + p.policyNo;
-          left.appendChild(sub);
-        }
 
         const price = document.createElement("div");
         price.className = "price-tag";
@@ -1745,8 +1739,21 @@
         head.appendChild(price);
         card.appendChild(head);
 
+        const drawer = document.createElement("div");
+        drawer.className = "card-detail-drawer" + (isExpanded ? " open" : "");
+        drawer.style.display = isExpanded ? "flex" : "none";
+        drawer.style.flexDirection = "column";
+        drawer.style.gap = "10px";
+
         const meta = document.createElement("div");
         meta.className = "meta-rows";
+        if (p.policyNo) {
+          const r = document.createElement("div");
+          r.className = "meta-row";
+          const k = document.createElement("span"); k.className = "meta-k"; k.textContent = "증권번호";
+          const v = document.createElement("span"); v.className = "meta-v"; v.textContent = p.policyNo;
+          r.appendChild(k); r.appendChild(v); meta.appendChild(r);
+        }
         if (p.startDate || p.endDate) {
           const r = document.createElement("div");
           r.className = "meta-row";
@@ -1763,56 +1770,24 @@
           v.textContent = [p.handlerName, p.handlerPhone].filter(Boolean).join(" · ");
           r.appendChild(k); r.appendChild(v); meta.appendChild(r);
         }
-        if (meta.children.length > 0) card.appendChild(meta);
+        if (meta.children.length > 0) drawer.appendChild(meta);
 
         if (p.tip) {
           const tip = document.createElement("div");
           tip.className = "tip-box";
           tip.textContent = p.tip;
-          card.appendChild(tip);
+          drawer.appendChild(tip);
         }
 
-        const drawer = document.createElement("div");
-        drawer.className = "card-detail-drawer" + (isExpanded ? " open" : "");
         const ul = document.createElement("ul");
         ul.className = "detail-list";
+        ul.style.margin = "0";
         resolveDetailLines(p).forEach(line => {
           const li = document.createElement("li");
           li.textContent = line;
           ul.appendChild(li);
         });
         drawer.appendChild(ul);
-        const dLinks = document.createElement("div");
-        dLinks.className = "alt-links";
-        const termsUrl = resolveTermsUrl(p);
-        if (termsUrl) {
-          const tLink = document.createElement("a");
-          tLink.className = "btn-link btn-secondary";
-          tLink.href = termsUrl;
-          tLink.target = "_blank";
-          tLink.rel = "noopener noreferrer";
-          tLink.textContent = "📖 약관·공시실 보기";
-          dLinks.appendChild(tLink);
-        }
-        const insUrlDrawer = resolveInsurerUrl(p);
-        if (insUrlDrawer) {
-          const iLink = document.createElement("a");
-          iLink.className = "btn-link btn-secondary";
-          iLink.href = insUrlDrawer;
-          iLink.target = "_blank";
-          iLink.rel = "noopener noreferrer";
-          iLink.textContent = "🔗 보험사 페이지";
-          dLinks.appendChild(iLink);
-        }
-        if (dLinks.children.length > 0) drawer.appendChild(dLinks);
-        card.appendChild(drawer);
-
-        titleBtn.onclick = () => {
-          const nowOpen = drawer.classList.toggle("open");
-          if (nowOpen) expandedPolicies.add(p.id);
-          else expandedPolicies.delete(p.id);
-          expPill.textContent = nowOpen ? "접기 ▲" : "상세·약관 ▼";
-        };
 
         if (isAdmin && ((Array.isArray(p.loginMethods) && p.loginMethods.length > 0) || p.loginHint)) {
           const lbox = document.createElement("div");
@@ -1829,7 +1804,7 @@
             lbody.textContent = p.loginHint;
             lbox.appendChild(lbody);
           }
-          card.appendChild(lbox);
+          drawer.appendChild(lbox);
         }
 
         const a = p.alerts || {};
@@ -1847,7 +1822,7 @@
           sp.textContent = (a[key] ? "🔔 " : "") + label;
           pills.appendChild(sp);
         });
-        card.appendChild(pills);
+        drawer.appendChild(pills);
 
         const foot = document.createElement("div");
         foot.className = "card-foot";
@@ -1857,6 +1832,17 @@
         editBtn.textContent = "수정 · 알림 설정";
         editBtn.onclick = () => openPolicyModal(p);
         foot.appendChild(editBtn);
+
+        const termsUrl = resolveTermsUrl(p);
+        if (termsUrl) {
+          const tLink = document.createElement("a");
+          tLink.className = "btn-link btn-secondary";
+          tLink.href = termsUrl;
+          tLink.target = "_blank";
+          tLink.rel = "noopener noreferrer";
+          tLink.textContent = "📖 약관·공시실 보기";
+          foot.appendChild(tLink);
+        }
 
         const insurerUrl = resolveInsurerUrl(p);
         if (insurerUrl) {
@@ -1876,7 +1862,17 @@
           tel.textContent = "담당자 전화";
           foot.appendChild(tel);
         }
-        if (foot.children.length > 0) card.appendChild(foot);
+        drawer.appendChild(foot);
+        card.appendChild(drawer);
+
+        titleBtn.onclick = () => {
+          const nowOpen = !drawer.classList.contains("open");
+          drawer.classList.toggle("open", nowOpen);
+          drawer.style.display = nowOpen ? "flex" : "none";
+          if (nowOpen) expandedPolicies.add(p.id);
+          else expandedPolicies.delete(p.id);
+          expPill.textContent = nowOpen ? "접기 ▲" : "펼치기 ▼";
+        };
         grid.appendChild(card);
       });
     }
@@ -2014,22 +2010,45 @@
     items.forEach(it => {
       const row = document.createElement("div");
       row.className = "cov-row";
-      const left = document.createElement("div");
+      row.style.flexDirection = "column";
+      row.style.cursor = "pointer";
+
+      const top = document.createElement("div");
+      top.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:10px; width:100%;";
+
       const n = document.createElement("div");
       n.className = "cov-name";
+      n.style.marginBottom = "0";
       n.textContent = it.name;
-      const d = document.createElement("div");
-      d.className = "cov-desc";
-      d.textContent = it.desc;
-      left.appendChild(n);
-      left.appendChild(d);
 
+      const right = document.createElement("div");
+      right.style.cssText = "display:flex; align-items:center; gap:6px; flex-shrink:0;";
       const b = document.createElement("span");
       b.className = "cov-badge " + it.status;
       b.textContent = it.badge;
+      const arrow = document.createElement("span");
+      arrow.className = "card-expand-pill";
+      arrow.textContent = "▼";
+      right.appendChild(b);
+      right.appendChild(arrow);
 
-      row.appendChild(left);
-      row.appendChild(b);
+      top.appendChild(n);
+      top.appendChild(right);
+
+      const d = document.createElement("div");
+      d.className = "cov-desc";
+      d.style.display = "none";
+      d.style.marginTop = "6px";
+      d.textContent = it.desc;
+
+      row.onclick = () => {
+        const open = d.style.display === "none";
+        d.style.display = open ? "block" : "none";
+        arrow.textContent = open ? "▲" : "▼";
+      };
+
+      row.appendChild(top);
+      row.appendChild(d);
       listEl.appendChild(row);
     });
 
