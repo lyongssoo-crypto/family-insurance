@@ -491,6 +491,90 @@
     color: #5b4cc4;
     margin-bottom: 4px;
   }
+  .cov-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg);
+    margin-bottom: 8px;
+  }
+  .cov-row:last-child { margin-bottom: 0; }
+  .cov-name { font-weight: 700; font-size: 13.5px; margin-bottom: 2px; }
+  .cov-desc { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+  .cov-badge {
+    flex-shrink: 0;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 999px;
+  }
+  .cov-badge.ok { background: rgba(15,118,110,0.14); color: #0f766e; }
+  .cov-badge.warn { background: rgba(217,119,6,0.14); color: #b45309; }
+  .cov-badge.miss { background: rgba(220,38,38,0.12); color: #b91c1c; }
+  .alt-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    background: var(--bg);
+    margin-bottom: 10px;
+  }
+  .alt-card:last-child { margin-bottom: 0; }
+  .alt-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 5px;
+  }
+  .alt-title { font-weight: 700; font-size: 13.5px; }
+  .alt-price { font-size: 12px; font-weight: 700; color: var(--accent); }
+  .alt-desc { font-size: 12.5px; color: var(--text-muted); line-height: 1.45; margin-bottom: 8px; }
+  .alt-links { display: flex; flex-wrap: wrap; gap: 6px; }
+  .card-title-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    width: 100%;
+  }
+  .card-title-btn:hover .card-title { color: var(--accent); }
+  .card-expand-pill {
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text-muted);
+  }
+  .card-detail-drawer {
+    display: none;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 12px;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .card-detail-drawer.open { display: block; }
+  .detail-list {
+    margin: 0 0 9px 0;
+    padding-left: 16px;
+    color: var(--text);
+  }
+  .detail-list li { margin-bottom: 4px; }
+  .detail-list li:last-child { margin-bottom: 0; }
   .alert-pills {
     display: flex;
     flex-wrap: wrap;
@@ -852,6 +936,85 @@
     <div class="grid" id="policyGrid"></div>
   </div>
 
+  <div id="analysisView" style="display:none;">
+    <div class="tabs" id="analysisMemberTabs"></div>
+    <section class="panel">
+      <h2 id="analysisTitle">보장 내용 분석</h2>
+      <p id="analysisSub">등록된 보험 증권·담보를 기준으로 핵심 보장 보유 현황을 점검했어요.</p>
+      <div id="analysisCovList"></div>
+    </section>
+
+    <section class="panel">
+      <h2>부족한 보장 대안 &amp; 비교</h2>
+      <p>현재 확인된 부족 담보를 채울 수 있는 미니보험·보완 대안이에요.</p>
+      <div class="alt-card">
+        <div class="alt-head">
+          <span class="alt-title">롯데손보 ALICE · 검진갈땐 용종플러스</span>
+          <span class="alt-price">연 30,872원 (1986년생 남)</span>
+        </div>
+        <div class="alt-desc">대장 용종 1개당 10만 원(최대 8개), 무사고 시 30% 환급(9,262원). 가입 후 30일 미만은 50% 감액이라 내시경 한 달 전 가입이 유리해요.</div>
+        <div class="alt-links">
+          <a class="btn-link btn-primary" href="https://alice.lotteins.co.kr/product/polypPlus/main" target="_blank" rel="noopener noreferrer">🔗 롯데손보 용종플러스 보기</a>
+        </div>
+      </div>
+      <div class="alt-card">
+        <div class="alt-head">
+          <span class="alt-title">교보생명 · 교보용종케어보험</span>
+          <span class="alt-price">3년 약 16,600원대</span>
+        </div>
+        <div class="alt-desc">위·대장 용종 모두 포함해 연 1회 10만 원 정액 보장하는 소액 미니보험이에요.</div>
+        <div class="alt-links">
+          <a class="btn-link btn-secondary" href="https://www.kyobo.com" target="_blank" rel="noopener noreferrer">🔗 교보생명 바로가기</a>
+        </div>
+      </div>
+      <div class="alt-card">
+        <div class="alt-head">
+          <span class="alt-title">피클 AI · 증권 PDF 정밀 분석</span>
+          <span class="alt-price">무료</span>
+        </div>
+        <div class="alt-desc">다른 가족 증권이나 특약표 PDF를 채팅방에 보내시면 공제금·빠진 담보를 읽어서 이 분석표에 바로 반영해 드려요.</div>
+        <div class="alt-links">
+          <a class="btn-link btn-primary" href="prompt:새 보험 증권이나 특약표를 올려서 보장 분석을 업데이트하고 싶어요">💬 피클에 증권 분석 맡기기</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>내 보험 공식 조회 · 비교 링크</h2>
+      <p>가입된 전체 특약과 숨은 보험금, 타사 보험료를 공식 사이트에서 바로 확인할 수 있어요.</p>
+      <div class="alt-card">
+        <div class="alt-head">
+          <span class="alt-title">내보험다보여 (한국신용정보원)</span>
+          <span class="alt-price">전체 가입 조회</span>
+        </div>
+        <div class="alt-desc">내가 가입한 모든 보험 계약, 실손 중복 여부, 보장별 가입금액을 한 번에 조회할 수 있어요.</div>
+        <div class="alt-links">
+          <a class="btn-link btn-secondary" href="https://credit4u.or.kr" target="_blank" rel="noopener noreferrer">🔗 내보험다보여 열기</a>
+        </div>
+      </div>
+      <div class="alt-card">
+        <div class="alt-head">
+          <span class="alt-title">내보험찾아줌 (생·손보협회)</span>
+          <span class="alt-price">숨은 보험금</span>
+        </div>
+        <div class="alt-desc">청구하지 않은 만기·휴면 보험금과 가입 내역을 본인인증으로 바로 확인해요.</div>
+        <div class="alt-links">
+          <a class="btn-link btn-secondary" href="https://cont.insure.or.kr" target="_blank" rel="noopener noreferrer">🔗 내보험찾아줌 열기</a>
+        </div>
+      </div>
+      <div class="alt-card">
+        <div class="alt-head">
+          <span class="alt-title">보험다모아 (공식 보험 비교몰)</span>
+          <span class="alt-price">보험료 비교</span>
+        </div>
+        <div class="alt-desc">실손·자동차·암·운전자보험 등 보험사별 보험료와 대안 상품을 공식 기준으로 비교해 볼 수 있어요.</div>
+        <div class="alt-links">
+          <a class="btn-link btn-secondary" href="https://www.e-insmarket.or.kr" target="_blank" rel="noopener noreferrer">🔗 보험다모아 열기</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
   <div id="familyView" style="display:none;">
     <section class="panel">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -929,6 +1092,7 @@
 <div class="bottom-bar">
   <div class="bottom-bar-inner">
     <button type="button" class="nav-tab active" id="navLedger"><span class="nav-ico">🛡️</span><span>보험 수첩</span></button>
+    <button type="button" class="nav-tab" id="navAnalysis"><span class="nav-ico">📊</span><span>보장 분석</span></button>
     <button type="button" class="nav-tab" id="navFamily"><span class="nav-ico">👨‍👩‍👧‍👦</span><span>가족·공유</span></button>
     <button type="button" class="nav-tab" id="navGuide"><span class="nav-ico">📄</span><span>서류·Q&amp;A</span></button>
   </div>
@@ -1013,8 +1177,16 @@
         <input id="pInsurerUrl" placeholder="비워 두면 보험사 기본 주소로 자동 연결돼요">
       </div>
       <div class="field">
+        <label>약관 · 공시실 링크 (선택)</label>
+        <input id="pTermsUrl" placeholder="비워 두면 보험사 공식 약관·공시실로 연결돼요">
+      </div>
+      <div class="field">
         <label>핵심 보장 &amp; 청구 팁</label>
         <textarea id="pTip" rows="3" placeholder="예: 외래 의원 1만 원 정액공제, 1일 25만 원 한도"></textarea>
+      </div>
+      <div class="field">
+        <label>세부 보장 · 약관 메모 (보험명 클릭 시 펼쳐짐)</label>
+        <textarea id="pDetailText" rows="3" placeholder="예: 질병통원실손(외래) 의원 1만 원 공제 / 특정질병수술(남성) 200만 원"></textarea>
       </div>
       <div class="field">
         <label>관리자 전용 로그인 메모 (가족 화면엔 숨김)</label>
@@ -1241,6 +1413,59 @@
     return "";
   }
 
+  const TERMS_URLS = [
+    ["현대해상", "https://www.hi.co.kr/serviceAction.do?menuId=100902"],
+    ["KB손해보험", "https://www.kbinsure.co.kr/CG802010001.ec"],
+    ["KB", "https://www.kbinsure.co.kr/CG802010001.ec"],
+    ["삼성화재", "https://www.samsungfire.com/vh/public/VH_P_020101.html"],
+    ["DB손해보험", "https://www.idbins.com/FWMAIV0146.do"],
+    ["롯데손해보험", "https://www.lotteins.co.kr/web/C/D/H/cdh110.jsp"],
+    ["교보생명", "https://www.kyobo.com"]
+  ];
+
+  function resolveTermsUrl(p) {
+    const raw = (p.termsUrl || "").trim();
+    if (raw) return /^https?:\/\//i.test(raw) ? raw : ("https://" + raw);
+    const name = (p.insurer || "").replace(/\s+/g, "");
+    for (const [key, url] of TERMS_URLS) {
+      if (name.includes(key)) return url;
+    }
+    return resolveInsurerUrl(p);
+  }
+
+  function resolveDetailLines(p) {
+    const custom = (p.detailText || "").trim();
+    if (custom) {
+      return custom.split(/\n+/).map(s => s.trim()).filter(Boolean);
+    }
+    const blob = [p.product, p.policyNo, p.tip].join(" ");
+    if (/Hi1106|하이라이프/.test(blob)) {
+      return [
+        "질병통원실손(외래): 의원 1만 원 · 병원 1.5만 원 정액 공제 (10~20% 비례공제 없음), 1일 25만 원 한도",
+        "특정질병수술(남성): 200만 원 (위·십이지장궤양 K25~K27까지 해당 / 대장·위 용종 제거 정액 수술비는 해당 없음)",
+        "가입 형태: 무배당하이라이프퍼펙트종합보험(Hi1106) 기본플랜 (2011.07.12 ~ 2086.07.12)"
+      ];
+    }
+    if (/201모3230|쏘렌토/.test(blob)) {
+      return [
+        "차량 정보: 더 뉴 쏘렌토 (201모3230) · 하이카 개인용 자동차보험",
+        "담당 센터: 강서·시흥센터 남경민 (010-5151-3290 / 사무실 032-222-1832)",
+        "사고·긴급출동 접수 시 증권번호·차량번호로 바로 확인 가능"
+      ];
+    }
+    if (/KB/.test(p.insurer || "") && /자동차/.test(blob)) {
+      return [
+        "피보험자: 유해춘 님 · 만기 30일 전 / 7일 전 이메일 감시 연동",
+        "갱신 안내 메일이 오면 피클이 1시간마다 스팸함까지 확인해 알려드려요"
+      ];
+    }
+    return [
+      "등록된 세부 특약 메모가 아직 없어요. '수정 · 알림 설정'에서 적거나 피클 채팅방에 증권·약관 PDF를 보내 주시면 자동으로 채워 드려요."
+    ];
+  }
+
+  const expandedPolicies = new Set();
+
   function formatWon(n) {
     const num = Number(n) || 0;
     return num.toLocaleString("ko-KR") + "원";
@@ -1359,12 +1584,21 @@
           badges.appendChild(bDue);
         }
 
+        const isExpanded = expandedPolicies.has(p.id);
+        const titleBtn = document.createElement("button");
+        titleBtn.type = "button";
+        titleBtn.className = "card-title-btn";
         const title = document.createElement("h3");
         title.className = "card-title";
         title.textContent = p.product;
+        const expPill = document.createElement("span");
+        expPill.className = "card-expand-pill";
+        expPill.textContent = isExpanded ? "접기 ▲" : "상세·약관 ▼";
+        titleBtn.appendChild(title);
+        titleBtn.appendChild(expPill);
 
         left.appendChild(badges);
-        left.appendChild(title);
+        left.appendChild(titleBtn);
         if (p.policyNo) {
           const sub = document.createElement("div");
           sub.className = "card-sub";
@@ -1406,6 +1640,48 @@
           tip.textContent = p.tip;
           card.appendChild(tip);
         }
+
+        const drawer = document.createElement("div");
+        drawer.className = "card-detail-drawer" + (isExpanded ? " open" : "");
+        const ul = document.createElement("ul");
+        ul.className = "detail-list";
+        resolveDetailLines(p).forEach(line => {
+          const li = document.createElement("li");
+          li.textContent = line;
+          ul.appendChild(li);
+        });
+        drawer.appendChild(ul);
+        const dLinks = document.createElement("div");
+        dLinks.className = "alt-links";
+        const termsUrl = resolveTermsUrl(p);
+        if (termsUrl) {
+          const tLink = document.createElement("a");
+          tLink.className = "btn-link btn-secondary";
+          tLink.href = termsUrl;
+          tLink.target = "_blank";
+          tLink.rel = "noopener noreferrer";
+          tLink.textContent = "📖 약관·공시실 보기";
+          dLinks.appendChild(tLink);
+        }
+        const insUrlDrawer = resolveInsurerUrl(p);
+        if (insUrlDrawer) {
+          const iLink = document.createElement("a");
+          iLink.className = "btn-link btn-secondary";
+          iLink.href = insUrlDrawer;
+          iLink.target = "_blank";
+          iLink.rel = "noopener noreferrer";
+          iLink.textContent = "🔗 보험사 페이지";
+          dLinks.appendChild(iLink);
+        }
+        if (dLinks.children.length > 0) drawer.appendChild(dLinks);
+        card.appendChild(drawer);
+
+        titleBtn.onclick = () => {
+          const nowOpen = drawer.classList.toggle("open");
+          if (nowOpen) expandedPolicies.add(p.id);
+          else expandedPolicies.delete(p.id);
+          expPill.textContent = nowOpen ? "접기 ▲" : "상세·약관 ▼";
+        };
 
         if (isAdmin && ((Array.isArray(p.loginMethods) && p.loginMethods.length > 0) || p.loginHint)) {
           const lbox = document.createElement("div");
@@ -1502,6 +1778,131 @@
       label.appendChild(txt);
       permEl.appendChild(label);
     });
+
+    renderAnalysis();
+  }
+
+  let analysisMemberId = sessionStorage.getItem("fi_analysis_member") || "";
+
+  function renderAnalysis() {
+    const members = getMembers();
+    const policies = getPolicies();
+    const perm = getPerm(members);
+    const visibleSet = new Set(perm.visibleIds);
+    const visibleMembers = members.filter(m => visibleSet.has(m.id));
+    const isAdmin = isOwner && currentRole === "all";
+
+    let targetId = isAdmin ? analysisMemberId : currentRole;
+    if (!visibleMembers.some(m => m.id === targetId)) {
+      targetId = visibleMembers[0] ? visibleMembers[0].id : "";
+    }
+    analysisMemberId = targetId;
+
+    const tabsEl = document.getElementById("analysisMemberTabs");
+    if (tabsEl) {
+      tabsEl.textContent = "";
+      if (isAdmin) {
+        visibleMembers.forEach(m => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip" + (targetId === m.id ? " active" : "");
+          btn.textContent = m.name;
+          btn.onclick = () => {
+            analysisMemberId = m.id;
+            sessionStorage.setItem("fi_analysis_member", m.id);
+            renderAnalysis();
+          };
+          tabsEl.appendChild(btn);
+        });
+      }
+    }
+
+    const targetMember = members.find(m => m.id === targetId);
+    const titleEl = document.getElementById("analysisTitle");
+    const subEl = document.getElementById("analysisSub");
+    const listEl = document.getElementById("analysisCovList");
+    if (!listEl) return;
+
+    const mPolicies = policies.filter(p => p.memberId === targetId);
+    const name = targetMember ? targetMember.name : "선택된 가족";
+    if (titleEl) titleEl.textContent = name + " 님 보장 분석";
+
+    if (mPolicies.length === 0) {
+      if (subEl) subEl.textContent = "아직 등록된 보험이 없어서 기본 점검 항목만 표시했어요. 증권 PDF를 올리면 자동으로 채워져요.";
+    } else {
+      if (subEl) subEl.textContent = "등록된 보험 " + mPolicies.length + "건을 바탕으로 핵심 보장 보유 현황을 정리했어요.";
+    }
+
+    const textBlob = mPolicies.map(p => [p.category, p.product, p.tip].join(" ")).join(" ");
+    const hasSilson = /실손|실비|하이라이프/.test(textBlob);
+    const hasAuto = /자동차|쏘렌토|차량/.test(textBlob);
+    const hasDriver = /운전자/.test(textBlob);
+    const hasCancer3 = /암|뇌|심장|진단비/.test(textBlob);
+    const hasPolyp = /용종|종수술|질병수술/.test(textBlob) && !/용종 제거 정액 수술비는 해당 없음/.test(textBlob);
+
+    const items = [
+      {
+        name: "실손의료비 (병원·약국 비급여)",
+        status: hasSilson ? "ok" : "miss",
+        badge: hasSilson ? "보유" : "미등록",
+        desc: hasSilson
+          ? (/하이라이프/.test(textBlob)
+            ? "현대해상 Hi1106(의원 1만 원·병원 1.5만 원 정액공제, 1일 25만 원 한도)으로 유리한 구실손 조건을 보유 중이에요."
+            : "실손의료비 보장이 확인됐어요. 공제 금액과 1일 한도를 확인해 두세요.")
+          : "등록된 실손보험이 없어요. 가입 중이라면 증권을 올려 주시고, 없다면 보험다모아에서 4세대 실손을 비교해 보세요."
+      },
+      {
+        name: "수술비 · 내시경 용종 특약",
+        status: hasPolyp ? "ok" : (hasSilson ? "warn" : "miss"),
+        badge: hasPolyp ? "보유" : (hasSilson ? "보완 권장" : "미등록"),
+        desc: hasPolyp
+          ? "수술비·용종 관련 보장이 확인됐어요."
+          : (/하이라이프/.test(textBlob)
+            ? "Hi1106은 특정질병수술(위·십이지장궤양)만 있어 대장·위 용종 제거 시 정액 수술비가 나오지 않아요. 아래 용종플러스 등 미니보험 보완을 권해요."
+            : "용종 제거·일반 수술비 보장이 확인되지 않았어요. 내시경 계획이 있다면 미니 용종보험을 확인해 보세요.")
+      },
+      {
+        name: "암 · 뇌 · 심장 3대 진단비",
+        status: hasCancer3 ? "ok" : (mPolicies.length > 0 ? "warn" : "miss"),
+        badge: hasCancer3 ? "보유" : (mPolicies.length > 0 ? "특약 확인" : "미등록"),
+        desc: hasCancer3
+          ? "진단비 관련 보장이 확인됐어요."
+          : "등록된 요약상 3대 진단비 가입금액이 확인되지 않았어요. '내보험다보여'에서 전체 특약을 조회하거나 증권 특약표를 올려 주세요."
+      },
+      {
+        name: "자동차 · 운전자보험",
+        status: hasAuto && hasDriver ? "ok" : (hasAuto || hasDriver ? "warn" : "miss"),
+        badge: hasAuto && hasDriver ? "모두 보유" : (hasAuto ? "자동차만" : (hasDriver ? "운전자만" : "미등록")),
+        desc: hasAuto
+          ? (hasDriver
+            ? "자동차보험과 운전자보험이 모두 등록돼 있어요."
+            : "자동차보험은 보유 중이에요. 형사합의금·변호사선임비 등 운전자 특약 포함 여부를 함께 체크해 두면 좋아요.")
+          : "자동차·운전자보험이 등록돼 있지 않아요."
+      }
+    ];
+
+    listEl.textContent = "";
+    items.forEach(it => {
+      const row = document.createElement("div");
+      row.className = "cov-row";
+      const left = document.createElement("div");
+      const n = document.createElement("div");
+      n.className = "cov-name";
+      n.textContent = it.name;
+      const d = document.createElement("div");
+      d.className = "cov-desc";
+      d.textContent = it.desc;
+      left.appendChild(n);
+      left.appendChild(d);
+
+      const b = document.createElement("span");
+      b.className = "cov-badge " + it.status;
+      b.textContent = it.badge;
+
+      row.appendChild(left);
+      row.appendChild(b);
+      listEl.appendChild(row);
+    });
   }
 
   function openPolicyModal(policy) {
@@ -1534,7 +1935,9 @@
       document.getElementById("pHandlerName").value = policy.handlerName || "";
       document.getElementById("pHandlerPhone").value = policy.handlerPhone || "";
       document.getElementById("pInsurerUrl").value = policy.insurerUrl || "";
+      document.getElementById("pTermsUrl").value = policy.termsUrl || "";
       document.getElementById("pTip").value = policy.tip || "";
+      document.getElementById("pDetailText").value = policy.detailText || "";
       const lm = new Set(Array.isArray(policy.loginMethods) ? policy.loginMethods : []);
       document.getElementById("lKakao").checked = lm.has("카카오 로그인");
       document.getElementById("lBio").checked = lm.has("지문·생체인증");
@@ -1614,7 +2017,9 @@
       handlerName: document.getElementById("pHandlerName").value.trim(),
       handlerPhone: document.getElementById("pHandlerPhone").value.trim(),
       insurerUrl: document.getElementById("pInsurerUrl").value.trim(),
+      termsUrl: document.getElementById("pTermsUrl").value.trim(),
       tip: document.getElementById("pTip").value.trim(),
+      detailText: document.getElementById("pDetailText").value.trim(),
       loginMethods: [
         ["lKakao", "카카오 로그인"],
         ["lBio", "지문·생체인증"],
@@ -1797,16 +2202,20 @@
   }
 
   function switchView(mode) {
-    const v = mode === "family" || mode === "guide" ? mode : "ledger";
+    const v = mode === "analysis" || mode === "family" || mode === "guide" ? mode : "ledger";
     document.getElementById("ledgerView").style.display = v === "ledger" ? "block" : "none";
+    document.getElementById("analysisView").style.display = v === "analysis" ? "block" : "none";
     document.getElementById("familyView").style.display = v === "family" ? "block" : "none";
     document.getElementById("guideView").style.display = v === "guide" ? "block" : "none";
     document.getElementById("navLedger").classList.toggle("active", v === "ledger");
+    document.getElementById("navAnalysis").classList.toggle("active", v === "analysis");
     document.getElementById("navFamily").classList.toggle("active", v === "family");
     document.getElementById("navGuide").classList.toggle("active", v === "guide");
+    if (v === "analysis") renderAnalysis();
     sessionStorage.setItem("fi_view_mode", v);
   }
   document.getElementById("navLedger").onclick = () => switchView("ledger");
+  document.getElementById("navAnalysis").onclick = () => switchView("analysis");
   document.getElementById("navFamily").onclick = () => switchView("family");
   document.getElementById("navGuide").onclick = () => switchView("guide");
 
@@ -1957,8 +2366,10 @@
   renderSplashProfiles();
   render();
   /* GitHub Pages static mode */
-  if (sessionStorage.getItem("fi_view_mode") === "guide") switchView("guide");
-  else if (sessionStorage.getItem("fi_view_mode") === "family") switchView("family");
+  const savedView = sessionStorage.getItem("fi_view_mode");
+  if (savedView === "analysis") switchView("analysis");
+  else if (savedView === "guide") switchView("guide");
+  else if (savedView === "family") switchView("family");
 })();
 </script>
 </body>
