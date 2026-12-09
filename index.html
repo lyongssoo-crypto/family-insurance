@@ -477,6 +477,20 @@
     font-size: 12.5px;
     color: var(--text);
   }
+  .login-memo-box {
+    background: rgba(108, 92, 231, 0.08);
+    border: 1px dashed rgba(108, 92, 231, 0.35);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 12.5px;
+    color: var(--text);
+  }
+  .login-memo-title {
+    font-weight: 700;
+    font-size: 11.5px;
+    color: #5b4cc4;
+    margin-bottom: 4px;
+  }
   .alert-pills {
     display: flex;
     flex-wrap: wrap;
@@ -995,8 +1009,24 @@
         </div>
       </div>
       <div class="field">
+        <label>보험사 바로가기 링크 (선택)</label>
+        <input id="pInsurerUrl" placeholder="비워 두면 보험사 기본 주소로 자동 연결돼요">
+      </div>
+      <div class="field">
         <label>핵심 보장 &amp; 청구 팁</label>
         <textarea id="pTip" rows="3" placeholder="예: 외래 의원 1만 원 정액공제, 1일 25만 원 한도"></textarea>
+      </div>
+      <div class="field">
+        <label>관리자 전용 로그인 메모 (가족 화면엔 숨김)</label>
+        <div class="check-group" style="margin-bottom:6px;">
+          <label class="check-chip"><input type="checkbox" id="lKakao"> 카카오 로그인</label>
+          <label class="check-chip"><input type="checkbox" id="lBio"> 지문·생체인증</label>
+          <label class="check-chip"><input type="checkbox" id="lPattern"> 패턴·PIN</label>
+          <label class="check-chip"><input type="checkbox" id="lNaver"> 네이버</label>
+          <label class="check-chip"><input type="checkbox" id="lCert"> 공동·금융인증서</label>
+          <label class="check-chip"><input type="checkbox" id="lIdPw"> 아이디/비번</label>
+        </div>
+        <input id="pLoginHint" placeholder="아이디 힌트·메모 (예: 카카오 lyo*** / 앱 지문인증)">
       </div>
       <div class="field">
         <label>세부 알림 설정</label>
@@ -1182,6 +1212,35 @@
     return { visibleIds: members.map(m => m.id) };
   }
 
+  const INSURER_URLS = [
+    ["현대해상", "https://m.hi.co.kr"],
+    ["KB손해보험", "https://m.kbinsure.co.kr"],
+    ["KB", "https://m.kbinsure.co.kr"],
+    ["삼성화재", "https://m.samsungfire.com"],
+    ["삼성생명", "https://m.samsunglife.com"],
+    ["DB손해보험", "https://m.idbins.com"],
+    ["롯데손해보험", "https://alice.lotteins.co.kr"],
+    ["롯데", "https://alice.lotteins.co.kr"],
+    ["한화손해보험", "https://m.hwgeneralins.com"],
+    ["한화생명", "https://m.hanwhalife.com"],
+    ["메리츠화재", "https://m.meritzfire.com"],
+    ["흥국화재", "https://m.heungkukfire.co.kr"],
+    ["교보생명", "https://m.kyobo.com"],
+    ["신한라이프", "https://m.shinhanlife.co.kr"],
+    ["NH농협", "https://m.nhfire.co.kr"],
+    ["우체국", "https://m.epostbank.go.kr"]
+  ];
+
+  function resolveInsurerUrl(p) {
+    const raw = (p.insurerUrl || "").trim();
+    if (raw) return /^https?:\/\//i.test(raw) ? raw : ("https://" + raw);
+    const name = (p.insurer || "").replace(/\s+/g, "");
+    for (const [key, url] of INSURER_URLS) {
+      if (name.includes(key)) return url;
+    }
+    return "";
+  }
+
   function formatWon(n) {
     const num = Number(n) || 0;
     return num.toLocaleString("ko-KR") + "원";
@@ -1348,6 +1407,24 @@
           card.appendChild(tip);
         }
 
+        if (isAdmin && ((Array.isArray(p.loginMethods) && p.loginMethods.length > 0) || p.loginHint)) {
+          const lbox = document.createElement("div");
+          lbox.className = "login-memo-box";
+          const ltitle = document.createElement("div");
+          ltitle.className = "login-memo-title";
+          const methodsTxt = Array.isArray(p.loginMethods) && p.loginMethods.length > 0
+            ? " · " + p.loginMethods.join(" / ")
+            : "";
+          ltitle.textContent = "🔒 관리자 로그인 메모" + methodsTxt;
+          lbox.appendChild(ltitle);
+          if (p.loginHint) {
+            const lbody = document.createElement("div");
+            lbody.textContent = p.loginHint;
+            lbox.appendChild(lbody);
+          }
+          card.appendChild(lbox);
+        }
+
         const a = p.alerts || {};
         const pills = document.createElement("div");
         pills.className = "alert-pills";
@@ -1367,12 +1444,25 @@
 
         const foot = document.createElement("div");
         foot.className = "card-foot";
-        const editBtn = document.createElement("button");
-        editBtn.type = "button";
-        editBtn.className = "btn-secondary";
-        editBtn.textContent = "수정 · 알림 설정";
-        editBtn.onclick = () => openPolicyModal(p);
-        foot.appendChild(editBtn);
+        if (isAdmin) {
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "btn-secondary";
+          editBtn.textContent = "수정 · 알림 설정";
+          editBtn.onclick = () => openPolicyModal(p);
+          foot.appendChild(editBtn);
+        }
+
+        const insurerUrl = resolveInsurerUrl(p);
+        if (insurerUrl) {
+          const link = document.createElement("a");
+          link.className = "btn-link btn-secondary";
+          link.href = insurerUrl;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "🔗 보험사 바로가기";
+          foot.appendChild(link);
+        }
 
         if (p.handlerPhone) {
           const tel = document.createElement("a");
@@ -1381,7 +1471,7 @@
           tel.textContent = "담당자 전화";
           foot.appendChild(tel);
         }
-        card.appendChild(foot);
+        if (foot.children.length > 0) card.appendChild(foot);
         grid.appendChild(card);
       });
     }
@@ -1443,7 +1533,16 @@
       document.getElementById("pEnd").value = policy.endDate || "";
       document.getElementById("pHandlerName").value = policy.handlerName || "";
       document.getElementById("pHandlerPhone").value = policy.handlerPhone || "";
+      document.getElementById("pInsurerUrl").value = policy.insurerUrl || "";
       document.getElementById("pTip").value = policy.tip || "";
+      const lm = new Set(Array.isArray(policy.loginMethods) ? policy.loginMethods : []);
+      document.getElementById("lKakao").checked = lm.has("카카오 로그인");
+      document.getElementById("lBio").checked = lm.has("지문·생체인증");
+      document.getElementById("lPattern").checked = lm.has("패턴·PIN");
+      document.getElementById("lNaver").checked = lm.has("네이버");
+      document.getElementById("lCert").checked = lm.has("공동·금융인증서");
+      document.getElementById("lIdPw").checked = lm.has("아이디/비번");
+      document.getElementById("pLoginHint").value = policy.loginHint || "";
       const a = policy.alerts || {};
       document.getElementById("aD30").checked = !!a.d30;
       document.getElementById("aD7").checked = !!a.d7;
@@ -1514,7 +1613,17 @@
       endDate: document.getElementById("pEnd").value,
       handlerName: document.getElementById("pHandlerName").value.trim(),
       handlerPhone: document.getElementById("pHandlerPhone").value.trim(),
+      insurerUrl: document.getElementById("pInsurerUrl").value.trim(),
       tip: document.getElementById("pTip").value.trim(),
+      loginMethods: [
+        ["lKakao", "카카오 로그인"],
+        ["lBio", "지문·생체인증"],
+        ["lPattern", "패턴·PIN"],
+        ["lNaver", "네이버"],
+        ["lCert", "공동·금융인증서"],
+        ["lIdPw", "아이디/비번"]
+      ].filter(([cid]) => document.getElementById(cid).checked).map(([, label]) => label),
+      loginHint: document.getElementById("pLoginHint").value.trim(),
       alerts: {
         d30: document.getElementById("aD30").checked,
         d7: document.getElementById("aD7").checked,
