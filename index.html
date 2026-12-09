@@ -971,7 +971,23 @@
       <span>👤 로그인</span>
       <select id="splashProfileSelect"></select>
     </div>
+    <div id="splashAuthBox" style="display:none; width:100%; background:rgba(255,255,255,0.92); border-radius:14px; padding:10px 12px; border:1px solid rgba(15,118,110,0.22); box-shadow:0 4px 14px rgba(0,0,0,0.08); display:flex; flex-direction:column; gap:7px;">
+      <input id="splashLoginId" type="text" autocomplete="username" placeholder="아이디 입력" style="width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:9px; font:inherit; font-size:13.5px; background:#fff; color:#1c2b27;">
+      <input id="splashLoginPw" type="password" autocomplete="current-password" placeholder="비밀번호 입력" style="width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:9px; font:inherit; font-size:13.5px; background:#fff; color:#1c2b27;">
+      <div id="splashAuthMsg" style="display:none; font-size:12px; color:#dc2626; font-weight:600;"></div>
+    </div>
+    <div id="splashSetupBox" style="display:none; width:100%; background:rgba(255,255,255,0.94); border-radius:14px; padding:10px 12px; border:1px solid rgba(15,118,110,0.25); box-shadow:0 4px 14px rgba(0,0,0,0.08); flex-direction:column; gap:7px;">
+      <div style="font-size:12px; font-weight:700; color:#0f766e;">🔐 새 아이디 · 비밀번호 등록</div>
+      <input id="splashSetupId" type="text" placeholder="사용할 아이디" style="width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:9px; font:inherit; font-size:13.5px; background:#fff; color:#1c2b27;">
+      <input id="splashSetupPw" type="password" placeholder="비밀번호 (4자 이상)" style="width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:9px; font:inherit; font-size:13.5px; background:#fff; color:#1c2b27;">
+      <div id="splashSetupMsg" style="display:none; font-size:12px; color:#dc2626; font-weight:600;"></div>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="btn-secondary" id="btnCancelSetupAuth" style="flex:1; padding:8px;">취소</button>
+        <button type="button" class="btn-primary" id="btnSaveSetupAuth" style="flex:1.4; padding:8px;">저장 후 로그인</button>
+      </div>
+    </div>
     <button type="button" class="splash-start" id="btnSplashStart">로그인하고 시작하기</button>
+    <button type="button" id="btnToggleSetupAuth" style="background:rgba(255,255,255,0.82); border:1px solid rgba(15,118,110,0.25); color:#134e4a; border-radius:999px; padding:7px 14px; font:inherit; font-size:12.5px; font-weight:600; cursor:pointer;">🔐 이 프로필에 아이디·비밀번호 설정하기</button>
   </div>
 </section>
 
@@ -1124,6 +1140,37 @@
       </div>
       <p>인원 제한 없이 가족을 추가하고, 공유 화면에서 누구 보험까지 보이게 할지 체크하세요.</p>
       <div class="perm-list" id="permList"></div>
+    </section>
+
+    <section class="panel">
+      <h2>🔐 로그인 계정 · 비밀번호 관리</h2>
+      <p>프로필마다 아이디와 비밀번호를 걸어 두면 첫 화면에서 로그인해야 들어올 수 있어요.</p>
+      <div class="form-grid">
+        <div class="field-row">
+          <div class="field">
+            <label>대상 프로필</label>
+            <select id="authMgrProfile"></select>
+          </div>
+          <div class="field">
+            <label>현재 상태</label>
+            <input id="authMgrStatus" readonly style="background:var(--surface-2); color:var(--text-muted);">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>아이디</label>
+            <input id="authMgrId" placeholder="예: yongsu">
+          </div>
+          <div class="field">
+            <label>새 비밀번호</label>
+            <input id="authMgrPw" type="password" placeholder="4자 이상 입력">
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-primary" id="btnAuthMgrSave">아이디·비밀번호 저장</button>
+          <button type="button" class="btn-danger" id="btnAuthMgrRemove">잠금 해제(삭제)</button>
+        </div>
+      </div>
     </section>
 
     <section class="panel">
@@ -2896,14 +2943,155 @@
       sessionStorage.setItem("fi_login_profile", sel.value);
       activeFilter = sel.value;
       sessionStorage.setItem("fi_active_tab", sel.value);
+      updateSplashAuthUI();
     };
+    updateSplashAuthUI();
+    renderAuthManager();
   }
-  function enterApp(startTut) {
+
+  const AUTH_PREFIX = "fi_auth_";
+  async function hashPw(str) {
+    try {
+      if (window.crypto && crypto.subtle) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("fi_salt_2026:" + str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+    } catch (e) {}
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return "f_" + (h >>> 0).toString(16);
+  }
+  function getProfileAuth(role) {
+    try {
+      const raw = localStorage.getItem(AUTH_PREFIX + role);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+  function updateSplashAuthUI() {
+    const sel = document.getElementById("splashProfileSelect");
+    const role = sel ? sel.value : currentRole;
+    const auth = getProfileAuth(role);
+    const authBox = document.getElementById("splashAuthBox");
+    const setupBox = document.getElementById("splashSetupBox");
+    const toggleBtn = document.getElementById("btnToggleSetupAuth");
+    const msg = document.getElementById("splashAuthMsg");
+    if (msg) msg.style.display = "none";
+    if (setupBox) setupBox.style.display = "none";
+    if (auth) {
+      if (authBox) authBox.style.display = "flex";
+      if (toggleBtn) toggleBtn.style.display = "none";
+      const idEl = document.getElementById("splashLoginId");
+      const pwEl = document.getElementById("splashLoginPw");
+      if (idEl && !idEl.value) idEl.value = "";
+      if (pwEl) pwEl.value = "";
+    } else {
+      if (authBox) authBox.style.display = "none";
+      if (toggleBtn) toggleBtn.style.display = "inline-block";
+    }
+  }
+  function renderAuthManager() {
+    const sel = document.getElementById("authMgrProfile");
+    if (!sel) return;
+    const prev = sel.value;
+    sel.textContent = "";
+    const members = getMembers();
+    if (isOwner) {
+      const opt = document.createElement("option");
+      opt.value = "all";
+      opt.textContent = "가족 전체 (관리자)";
+      sel.appendChild(opt);
+    }
+    members.forEach(m => {
+      const opt = document.createElement("option");
+      opt.value = m.id;
+      opt.textContent = m.name;
+      sel.appendChild(opt);
+    });
+    if (prev && Array.from(sel.options).some(o => o.value === prev)) sel.value = prev;
+    const updateStatus = () => {
+      const auth = getProfileAuth(sel.value);
+      const st = document.getElementById("authMgrStatus");
+      const idIn = document.getElementById("authMgrId");
+      const pwIn = document.getElementById("authMgrPw");
+      if (st) st.value = auth ? ("설정됨 (아이디: " + auth.id + ")") : "잠금 없음";
+      if (idIn) idIn.value = auth ? auth.id : "";
+      if (pwIn) pwIn.value = "";
+    };
+    sel.onchange = updateStatus;
+    updateStatus();
+  }
+  document.getElementById("btnToggleSetupAuth").onclick = () => {
+    const setupBox = document.getElementById("splashSetupBox");
+    if (setupBox) setupBox.style.display = setupBox.style.display === "none" ? "flex" : "none";
+  };
+  document.getElementById("btnCancelSetupAuth").onclick = () => {
+    document.getElementById("splashSetupBox").style.display = "none";
+  };
+  document.getElementById("btnSaveSetupAuth").onclick = async () => {
+    const sel = document.getElementById("splashProfileSelect");
+    const role = sel ? sel.value : currentRole;
+    const idVal = document.getElementById("splashSetupId").value.trim();
+    const pwVal = document.getElementById("splashSetupPw").value;
+    const msg = document.getElementById("splashSetupMsg");
+    if (!idVal || pwVal.length < 4) {
+      msg.textContent = "아이디와 4자 이상 비밀번호를 입력해 주세요";
+      msg.style.display = "block";
+      return;
+    }
+    const pwHash = await hashPw(pwVal);
+    localStorage.setItem(AUTH_PREFIX + role, JSON.stringify({ id: idVal, pwHash }));
+    msg.style.display = "none";
+    document.getElementById("splashSetupBox").style.display = "none";
+    renderAuthManager();
+    showToast("아이디·비밀번호를 저장했어요!");
+    enterApp(false, true);
+  };
+  document.getElementById("btnAuthMgrSave").onclick = async () => {
+    const role = document.getElementById("authMgrProfile").value;
+    const idVal = document.getElementById("authMgrId").value.trim();
+    const pwVal = document.getElementById("authMgrPw").value;
+    if (!idVal || pwVal.length < 4) {
+      showToast("아이디와 4자 이상 비밀번호를 입력해 주세요");
+      return;
+    }
+    const pwHash = await hashPw(pwVal);
+    localStorage.setItem(AUTH_PREFIX + role, JSON.stringify({ id: idVal, pwHash }));
+    renderAuthManager();
+    updateSplashAuthUI();
+    showToast("로그인 계정을 저장했어요!");
+  };
+  document.getElementById("btnAuthMgrRemove").onclick = () => {
+    const role = document.getElementById("authMgrProfile").value;
+    localStorage.removeItem(AUTH_PREFIX + role);
+    renderAuthManager();
+    updateSplashAuthUI();
+    showToast("해당 프로필의 비밀번호 잠금을 해제했어요");
+  };
+
+  async function enterApp(startTut, skipAuthCheck) {
     const sel = document.getElementById("splashProfileSelect");
     currentRole = sel ? sel.value : (isOwner ? "all" : "");
     if (!isOwner && currentRole === "all") {
       const m = getMembers()[0];
       currentRole = m ? m.id : "";
+    }
+    const auth = !skipAuthCheck ? getProfileAuth(currentRole) : null;
+    if (auth) {
+      const inId = (document.getElementById("splashLoginId").value || "").trim();
+      const inPw = document.getElementById("splashLoginPw").value || "";
+      const msg = document.getElementById("splashAuthMsg");
+      const inHash = await hashPw(inPw);
+      if (inId !== auth.id || inHash !== auth.pwHash) {
+        if (msg) {
+          msg.textContent = "아이디 또는 비밀번호가 맞지 않아요";
+          msg.style.display = "block";
+        }
+        return;
+      }
+      if (msg) msg.style.display = "none";
     }
     activeFilter = currentRole;
     sessionStorage.setItem("fi_login_profile", currentRole);
@@ -2914,7 +3102,7 @@
     switchView("ledger", !!startTut);
     if (startTut) openTutorial("ledger");
   }
-  document.getElementById("btnSplashStart").onclick = () => enterApp(false);
+  document.getElementById("btnSplashStart").onclick = () => enterApp(false, false);
   document.getElementById("btnShowSplash").onclick = () => {
     renderSplashProfiles();
     document.getElementById("splashScreen").classList.remove("hidden");
