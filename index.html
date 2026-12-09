@@ -728,6 +728,14 @@
     white-space: nowrap;
   }
   .nav-tab .nav-ico { font-size: 18px; line-height: 1; }
+  .nav-tab .nav-img {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 1px solid rgba(15, 118, 110, 0.18);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
   .nav-tab.active {
     background: var(--accent-soft);
     color: var(--accent);
@@ -1184,10 +1192,10 @@
 
 <div class="bottom-bar">
   <div class="bottom-bar-inner">
-    <button type="button" class="nav-tab active" id="navLedger"><span class="nav-ico">🛡️</span><span>보험 수첩</span></button>
-    <button type="button" class="nav-tab" id="navAnalysis"><span class="nav-ico">📊</span><span>보장 분석</span></button>
-    <button type="button" class="nav-tab" id="navFamily"><span class="nav-ico">👨‍👩‍👧‍👦</span><span>가족·공유</span></button>
-    <button type="button" class="nav-tab" id="navGuide"><span class="nav-ico">📄</span><span>서류·Q&amp;A</span></button>
+    <button type="button" class="nav-tab active" id="navLedger"><img class="nav-img" src="nav-ledger.png" alt=""><span>보험 수첩</span></button>
+    <button type="button" class="nav-tab" id="navAnalysis"><img class="nav-img" src="nav-analysis.png" alt=""><span>보장 분석</span></button>
+    <button type="button" class="nav-tab" id="navFamily"><img class="nav-img" src="nav-family.png" alt=""><span>가족·공유</span></button>
+    <button type="button" class="nav-tab" id="navGuide"><img class="nav-img" src="nav-guide.png" alt=""><span>서류·Q&amp;A</span></button>
   </div>
 </div>
 
