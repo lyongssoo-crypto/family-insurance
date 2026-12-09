@@ -1208,12 +1208,16 @@
       ? visiblePolicies
       : visiblePolicies.filter(p => p.memberId === activeFilter);
 
+    const isAdmin = isOwner && currentRole === "all";
+    const statsSource = isAdmin && activeFilter === "all" ? visiblePolicies : filteredPolicies;
+    const currentMember = members.find(m => m.id === currentRole);
+
     // Stats
-    document.getElementById("statMembers").textContent = members.length + "명";
-    document.getElementById("statPolicies").textContent = visiblePolicies.length + "건";
+    document.getElementById("statMembers").textContent = isAdmin ? (members.length + "명") : (currentMember ? currentMember.name : "내 수첩");
+    document.getElementById("statPolicies").textContent = statsSource.length + "건";
     let alertCount = 0;
     let monthlyTotal = 0;
-    visiblePolicies.forEach(p => {
+    statsSource.forEach(p => {
       const a = p.alerts || {};
       if (a.d30 || a.d7 || a.d1 || a.paymentDay || a.claimCheck) alertCount++;
       const amt = Number(p.premium) || 0;
@@ -1224,7 +1228,6 @@
     document.getElementById("statMonthly").textContent = "월 " + formatWon(monthlyTotal);
 
     // Tabs
-    const isAdmin = isOwner && currentRole === "all";
     document.getElementById("navFamily").style.display = isAdmin ? "flex" : "none";
     document.getElementById("btnAddPolicy").style.display = isAdmin ? "inline-flex" : "none";
 
