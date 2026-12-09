@@ -983,7 +983,7 @@
     </div>
     <div class="header-actions">
       <button type="button" class="btn-secondary" id="btnShowSplash">타이틀</button>
-      <button type="button" class="btn-secondary" id="btnTutorial">튜토리얼</button>
+      <button type="button" class="btn-secondary" id="btnTutorial">사용법</button>
       <button type="button" class="btn-primary" id="btnAddPolicy">+ 보험</button>
     </div>
   </header>
@@ -2820,7 +2820,7 @@
     clearSpotlight();
     const steps = TAB_TUTORIALS[tutView] || TAB_TUTORIALS.ledger;
     const s = steps[tutIdx] || steps[0];
-    document.getElementById("tutStepBadge").textContent = "GUIDE " + (tutIdx + 1) + " / " + steps.length;
+    document.getElementById("tutStepBadge").textContent = "사용법 " + (tutIdx + 1) + " / " + steps.length;
     document.getElementById("tutBarFill").style.width = (((tutIdx + 1) / steps.length) * 100) + "%";
     document.getElementById("tutEmoji").textContent = s.emoji;
     document.getElementById("tutTitle").textContent = s.title;
