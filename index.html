@@ -2718,8 +2718,10 @@
     });
   }
 
-  function switchView(mode) {
+  let currentView = "ledger";
+  function switchView(mode, skipAutoTut) {
     const v = mode === "analysis" || mode === "family" || mode === "guide" ? mode : "ledger";
+    currentView = v;
     document.getElementById("ledgerView").style.display = v === "ledger" ? "block" : "none";
     document.getElementById("analysisView").style.display = v === "analysis" ? "block" : "none";
     document.getElementById("familyView").style.display = v === "family" ? "block" : "none";
@@ -2730,63 +2732,94 @@
     document.getElementById("navGuide").classList.toggle("active", v === "guide");
     if (v === "analysis") renderAnalysis();
     sessionStorage.setItem("fi_view_mode", v);
+    const splash = document.getElementById("splashScreen");
+    const isEntered = splash && splash.classList.contains("hidden");
+    if (!skipAutoTut && isEntered && !localStorage.getItem("fi_tut_seen_" + v)) {
+      openTutorial(v);
+    }
   }
   document.getElementById("navLedger").onclick = () => switchView("ledger");
   document.getElementById("navAnalysis").onclick = () => switchView("analysis");
   document.getElementById("navFamily").onclick = () => switchView("family");
   document.getElementById("navGuide").onclick = () => switchView("guide");
 
-  const TUT_STEPS = [
-    {
-      emoji: "🛡️",
-      title: "1단계 · 가족별 보험 한눈에 보기",
-      body: "첫 탭에서는 가족 필터 칩을 눌러 사람별 보험 카드만 깔끔하게 볼 수 있어요.",
-      mission: "미션: 카드에서 담당자 전화 버튼으로 바로 연결할 수도 있어요!",
-      view: "ledger",
-      targetId: "memberTabs"
-    },
-    {
-      emoji: "📄",
-      title: "2단계 · 새 보험 올리기 & 알림 켜기",
-      body: "오른쪽 위 '+ 보험'을 눌러 직접 등록하거나, 각 카드의 '수정 · 알림 설정'에서 만기·납입일 알림을 켤 수 있어요.",
-      mission: "미션: 피클 채팅방에 증권 PDF를 보내시면 제가 대신 채워 드려요.",
-      view: "ledger",
-      targetId: "btnAddPolicy"
-    },
-    {
-      emoji: "👨‍👩‍👧‍👦",
-      title: "3단계 · 가족 추가 & 공개 범위",
-      body: "'가족·공유' 탭에서 인원 제한 없이 가족을 추가하고, 공유할 때 보일 가족만 체크해 좁힐 수 있어요.",
-      mission: "미션: 카톡 요약 복사나 피클 알림 동기화도 이 탭에 모여 있어요.",
-      view: "family",
-      targetId: "navFamily"
-    },
-    {
-      emoji: "🎓",
-      title: "4단계 · 필수 서류 & 청구 Q&A",
-      body: "'서류·Q&A' 탭에 꼭 올릴 서류 3가지, PDF 발급법, 내시경·용종 청구 팁까지 정리해 뒀어요.",
-      mission: "튜토리얼 클리어! 언제든 위 '튜토리얼' 버튼으로 다시 볼 수 있어요.",
-      view: "guide",
-      targetId: "navGuide"
-    }
-  ];
+  const TAB_TUTORIALS = {
+    ledger: [
+      {
+        emoji: "🛡️",
+        title: "보험 수첩 · 눌러서 펼쳐보기",
+        body: "평상시엔 배지와 보험명·금액만 깔끔하게 보여요. 보험 이름을 누르면 보장 기간, 담당자, 약관 링크, 관리자 메모가 펼쳐집니다.",
+        mission: "팁: 카드의 보험명을 한 번 눌러 보세요!",
+        targetId: "policyGrid"
+      },
+      {
+        emoji: "⚡",
+        title: "문자 붙여넣기로 10초 등록",
+        body: "오른쪽 위 '+ 보험'을 누르면 보험사 안내 문자·카톡을 그대로 붙여넣어 자동으로 채울 수 있어요.",
+        mission: "팁: 증권 PDF는 '피클에 PDF 맡기기'로 바로 넘기세요.",
+        targetId: "btnAddPolicy"
+      }
+    ],
+    analysis: [
+      {
+        emoji: "🔍",
+        title: "진단명 · 약관 검색",
+        body: "'용종', '위궤양', '어깨', '고지혈증'처럼 진단명이나 증상을 검색하면 내 보험 약관상 보장 여부와 필요 서류가 바로 나와요.",
+        mission: "팁: 자주 찾는 키워드 칩을 눌러 바로 확인해 보세요!",
+        targetId: "diagQuery"
+      },
+      {
+        emoji: "📊",
+        title: "보장 점검 & 인상률 비교",
+        body: "보장 항목을 누르면 세부 분석이 펼쳐지고, 아래에서 현재·이전 납부금액 할증률(%)과 부족한 보장 대안도 확인할 수 있어요.",
+        mission: "팁: 항목을 눌러 세부 내용을 펼쳐 보세요.",
+        targetId: "analysisCovList"
+      }
+    ],
+    family: [
+      {
+        emoji: "👨‍👩‍👧‍👦",
+        title: "가족 추가 & 공개 범위",
+        body: "인원 제한 없이 가족을 추가하고, 공유 화면에서 누구의 보험까지 보일지 체크할 수 있어요.",
+        mission: "팁: 관리자 로그인 메모는 가족 화면에서 자동으로 숨겨져요.",
+        targetId: "permList"
+      },
+      {
+        emoji: "💾",
+        title: "백업 · 복원 & 피클 알림",
+        body: "백업 파일을 내려받아 다른 기기나 카톡으로 옮기거나, 수첩에서 켠 알림을 피클 정기 알림과 맞출 수 있어요.",
+        mission: "팁: 가족에게 공유할 땐 백업 파일이나 링크를 보내세요.",
+        targetId: "btnExportData"
+      }
+    ],
+    guide: [
+      {
+        emoji: "📄",
+        title: "필수 서류 & 청구 Q&A",
+        body: "꼭 모아둘 서류 3가지와 보험사 앱에서 PDF 받는 법, 내시경·실손 청구 자주 묻는 질문이 모여 있어요.",
+        mission: "팁: 각 제목을 누르면 상세 설명이 펼쳐집니다!",
+        targetId: "guideView"
+      }
+    ]
+  };
 
+  let tutView = "ledger";
   let tutIdx = 0;
   function clearSpotlight() {
     document.querySelectorAll(".tut-spotlight").forEach(el => el.classList.remove("tut-spotlight"));
   }
   function renderTutorial() {
     clearSpotlight();
-    const s = TUT_STEPS[tutIdx];
-    switchView(s.view);
-    document.getElementById("tutStepBadge").textContent = "STAGE " + (tutIdx + 1) + " / " + TUT_STEPS.length;
-    document.getElementById("tutBarFill").style.width = (((tutIdx + 1) / TUT_STEPS.length) * 100) + "%";
+    const steps = TAB_TUTORIALS[tutView] || TAB_TUTORIALS.ledger;
+    const s = steps[tutIdx] || steps[0];
+    document.getElementById("tutStepBadge").textContent = "GUIDE " + (tutIdx + 1) + " / " + steps.length;
+    document.getElementById("tutBarFill").style.width = (((tutIdx + 1) / steps.length) * 100) + "%";
     document.getElementById("tutEmoji").textContent = s.emoji;
     document.getElementById("tutTitle").textContent = s.title;
     document.getElementById("tutBody").textContent = s.body;
     document.getElementById("tutMission").textContent = s.mission;
     document.getElementById("tutPrev").style.visibility = tutIdx === 0 ? "hidden" : "visible";
-    document.getElementById("tutNext").textContent = tutIdx === TUT_STEPS.length - 1 ? "클리어! 시작하기 🎉" : "다음 →";
+    document.getElementById("tutNext").textContent = tutIdx === steps.length - 1 ? "확인했어요 👍" : "다음 →";
     const target = document.getElementById(s.targetId);
     if (target) {
       target.classList.add("tut-spotlight");
@@ -2795,7 +2828,8 @@
       document.getElementById("tutOverlay").classList.toggle("top-pos", rect.top > window.innerHeight * 0.45);
     }
   }
-  function openTutorial() {
+  function openTutorial(viewMode) {
+    tutView = (viewMode && TAB_TUTORIALS[viewMode]) ? viewMode : currentView;
     tutIdx = 0;
     document.getElementById("tutOverlay").classList.add("open");
     renderTutorial();
@@ -2803,17 +2837,17 @@
   function closeTutorial() {
     clearSpotlight();
     document.getElementById("tutOverlay").classList.remove("open");
-    sessionStorage.setItem("fi_tut_seen", "1");
-    switchView("ledger");
+    localStorage.setItem("fi_tut_seen_" + tutView, "1");
   }
-  document.getElementById("btnTutorial").onclick = openTutorial;
+  document.getElementById("btnTutorial").onclick = () => openTutorial(currentView);
   document.getElementById("tutSkip").onclick = closeTutorial;
   document.getElementById("tutPrev").onclick = () => {
     if (tutIdx > 0) { tutIdx--; renderTutorial(); }
   };
   document.getElementById("tutNext").onclick = () => {
-    if (tutIdx < TUT_STEPS.length - 1) { tutIdx++; renderTutorial(); }
-    else { closeTutorial(); showToast("튜토리얼 완료! 이제 수첩을 써 보세요 🎉"); }
+    const steps = TAB_TUTORIALS[tutView] || TAB_TUTORIALS.ledger;
+    if (tutIdx < steps.length - 1) { tutIdx++; renderTutorial(); }
+    else { closeTutorial(); }
   };
 
   function renderSplashProfiles() {
@@ -2868,9 +2902,9 @@
     sessionStorage.setItem("fi_active_tab", currentRole);
 
     document.getElementById("splashScreen").classList.add("hidden");
-    switchView("ledger");
     render();
-    if (startTut) openTutorial();
+    switchView("ledger", !!startTut);
+    if (startTut) openTutorial("ledger");
   }
   document.getElementById("btnSplashStart").onclick = () => enterApp(false);
   document.getElementById("btnShowSplash").onclick = () => {
