@@ -1403,6 +1403,23 @@
           localStorage.setItem(MEMBER_PREFIX + "m_mother", JSON.stringify(mObj));
         }
       }
+      const cfRaw = localStorage.getItem(POLICY_PREFIX + "p_car_father");
+      if (cfRaw) {
+        const cfObj = JSON.parse(cfRaw);
+        if (cfObj && cfObj.product === "유해춘 님 자동차보험") {
+          cfObj.product = "유해춘 님 이륜차(오토바이)보험";
+          cfObj.tip = "오토바이 보험 (본인상해 없음 → 유용수 님 쏘렌토 자동차보험 무보험차상해 적용). 피클이 1시간마다 Gmail 스팸함까지 확인해 안내 메일 챙기는 중.";
+          localStorage.setItem(POLICY_PREFIX + "p_car_father", JSON.stringify(cfObj));
+        }
+      }
+      const cyRaw = localStorage.getItem(POLICY_PREFIX + "p_car_yongsu");
+      if (cyRaw) {
+        const cyObj = JSON.parse(cyRaw);
+        if (cyObj && cyObj.tip && cyObj.tip.indexOf("무보험차상해") === -1) {
+          cyObj.tip = "담당자: 강서·시흥센터 남경민 (gm.nam@hi.co.kr) · 아버님(유해춘) 오토바이 운행 시 무보험차상해 적용 연계";
+          localStorage.setItem(POLICY_PREFIX + "p_car_yongsu", JSON.stringify(cyObj));
+        }
+      }
     } catch (e) {}
     const existing = readByPrefix(MEMBER_PREFIX);
     const hasOnlyOldEmptySeed = existing.length === 2 && existing.some(m => m.id === "m_me") && existing.some(m => m.id === "m_spouse") && readByPrefix(POLICY_PREFIX).length === 0;
@@ -1449,14 +1466,14 @@
         endDate: "",
         handlerName: "남경민",
         handlerPhone: "010-5151-3290",
-        tip: "자동차보험 담당자: 강서·시흥센터 남경민 (gm.nam@hi.co.kr)",
+        tip: "담당자: 강서·시흥센터 남경민 (gm.nam@hi.co.kr) · 아버님(유해춘) 오토바이 운행 시 무보험차상해 적용 연계",
         alerts: { d30: true, d7: true, d1: true, paymentDay: false, claimCheck: false }
       },
       {
         id: "p_car_father",
         memberId: "m_father",
         insurer: "KB손해보험",
-        product: "유해춘 님 자동차보험",
+        product: "유해춘 님 이륜차(오토바이)보험",
         category: "자동차",
         policyNo: "",
         premium: 0,
@@ -1465,7 +1482,7 @@
         endDate: "",
         handlerName: "",
         handlerPhone: "",
-        tip: "피클이 1시간마다 유용수 님 Gmail 스팸함까지 확인해 증권·안내 메일 챙기는 중.",
+        tip: "오토바이 보험 (본인상해 없음 → 유용수 님 쏘렌토 자동차보험 무보험차상해 적용). 피클이 1시간마다 Gmail 스팸함까지 확인해 안내 메일 챙기는 중.",
         alerts: { d30: true, d7: true, d1: true, paymentDay: false, claimCheck: false }
       }
     ];
