@@ -1604,15 +1604,26 @@
     document.getElementById("statPolicies").textContent = statsSource.length + "건";
     let alertCount = 0;
     let monthlyTotal = 0;
+    let annualTotal = 0;
+    let hasAnnual = false;
     statsSource.forEach(p => {
       const a = p.alerts || {};
       if (a.d30 || a.d7 || a.d1 || a.paymentDay || a.claimCheck) alertCount++;
       const amt = Number(p.premium) || 0;
       if (p.cycle === "월납") monthlyTotal += amt;
-      else if (p.cycle === "연납" || p.cycle === "일시납") monthlyTotal += Math.round(amt / 12);
+      else if (p.cycle === "연납" || p.cycle === "일시납") {
+        hasAnnual = true;
+        annualTotal += amt;
+      }
     });
     document.getElementById("statAlerts").textContent = "알림 " + alertCount + "건";
-    document.getElementById("statMonthly").textContent = "월 " + formatWon(monthlyTotal);
+    const sumParts = [];
+    if (monthlyTotal > 0) sumParts.push("월 " + formatWon(monthlyTotal));
+    if (annualTotal > 0) sumParts.push("연 " + formatWon(annualTotal));
+    if (sumParts.length === 0) {
+      sumParts.push(hasAnnual ? "연납 금액 미입력" : (statsSource.length > 0 ? "금액 미입력" : "0원"));
+    }
+    document.getElementById("statMonthly").textContent = sumParts.join(" · ");
 
     // Tabs
     document.getElementById("navFamily").style.display = isAdmin ? "flex" : "none";
