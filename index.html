@@ -849,6 +849,18 @@
     </section>
 
     <section class="panel">
+      <h2>다른 기기로 데이터 옮기기 (백업 · 복원)</h2>
+      <p>폰에서 백업 파일을 내려받아 카톡으로 보내고, PC나 다른 폰에서 불러오면 똑같은 수첩이 그대로 열려요.</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn-secondary" id="btnExportData">백업 파일 내보내기</button>
+        <label class="btn-link btn-primary" style="cursor:pointer;">
+          백업 파일 가져오기
+          <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;">
+        </label>
+      </div>
+    </section>
+
+    <section class="panel">
       <h2>카톡 공유 · 피클 알림</h2>
       <p>카톡으로 요약만 보내거나, 수첩에서 켠 만기·납입일 알림을 피클 정기 알림으로 맞출 수 있어요.</p>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1490,6 +1502,49 @@
     renderMemberManageList();
     render();
     showToast("가족 구성원을 추가했어요");
+  };
+
+  document.getElementById("btnExportData").onclick = () => {
+    const data = { members: getMembers(), policies: getPolicies(), perm: getPerm(getMembers()) };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "family-insurance-backup.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    showToast("백업 파일을 내려받았어요!");
+  };
+
+  document.getElementById("importFileInput").onchange = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(String(reader.result || "{}"));
+        if (!Array.isArray(data.members) || !Array.isArray(data.policies)) {
+          showToast("올바른 백업 파일이 아니에요");
+          return;
+        }
+        const toDel = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && (k.startsWith(MEMBER_PREFIX) || k.startsWith(POLICY_PREFIX) || k === PERM_KEY)) toDel.push(k);
+        }
+        toDel.forEach(k => localStorage.removeItem(k));
+        data.members.forEach(m => localStorage.setItem(MEMBER_PREFIX + m.id, JSON.stringify(m)));
+        data.policies.forEach(p => localStorage.setItem(POLICY_PREFIX + p.id, JSON.stringify(p)));
+        if (data.perm) localStorage.setItem(PERM_KEY, JSON.stringify(data.perm));
+        renderSplashProfiles();
+        render();
+        showToast("백업 데이터를 그대로 불러왔어요!");
+      } catch (err) {
+        showToast("파일을 읽지 못했어요");
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
   };
 
   document.getElementById("btnCopySummary").onclick = () => {
