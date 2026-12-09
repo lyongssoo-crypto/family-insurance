@@ -1182,6 +1182,14 @@
     </div>
     <form class="form-grid" id="policyForm">
       <input type="hidden" id="pId">
+      <div class="alt-card" style="margin-bottom:4px;">
+        <div class="alt-title" style="margin-bottom:6px;">⚡ 문자 · 카톡 안내문 붙여넣기로 자동 채우기</div>
+        <textarea id="pQuickPaste" rows="2" placeholder="보험사에서 온 문자·카톡 안내문을 그대로 붙여넣고 '자동 채우기'를 누르세요" style="width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text); font:inherit; font-size:12.5px; margin-bottom:6px;"></textarea>
+        <div class="alt-links">
+          <button type="button" class="btn-primary" id="btnAutoFill" style="font-size:12.5px; padding:6px 12px;">자동 채우기</button>
+          <a class="btn-link btn-secondary" href="prompt:새 보험 증권 PDF나 캡처를 올릴 테니 수첩에 대신 채워 줘" style="font-size:12.5px; padding:6px 12px;">💬 피클에 PDF 맡기기</a>
+        </div>
+      </div>
       <div class="field-row">
         <div class="field">
           <label>피보험자 (가족)</label>
@@ -2271,6 +2279,8 @@
     });
     const loginField = document.getElementById("loginMemoField");
     if (loginField) loginField.style.display = isAdmin ? "block" : "none";
+    const qp = document.getElementById("pQuickPaste");
+    if (qp) qp.value = "";
 
     pendingDeleteId = null;
     const delBtn = document.getElementById("btnDeletePolicy");
@@ -2357,6 +2367,77 @@
       list.appendChild(row);
     });
   }
+
+  document.getElementById("btnAutoFill").onclick = () => {
+    const raw = (document.getElementById("pQuickPaste").value || "").trim();
+    if (!raw) {
+      showToast("먼저 문자나 안내문을 붙여넣어 주세요!");
+      return;
+    }
+    const INSURERS = [
+      ["현대해상", /현대해상|하이카|하이라이프/],
+      ["KB손해보험", /KB손해보험|KB\s*손보|KB자동차/i],
+      ["삼성화재", /삼성화재|애니카/],
+      ["삼성생명", /삼성생명/],
+      ["DB손해보험", /DB손해보험|DB\s*손보|프로미/i],
+      ["롯데손해보험", /롯데손해보험|ALICE|용종플러스/i],
+      ["한화손해보험", /한화손해보험|한화손보/],
+      ["한화생명", /한화생명/],
+      ["메리츠화재", /메리츠화재|메리츠/],
+      ["흥국화재", /흥국화재/],
+      ["교보생명", /교보생명|교보용종/],
+      ["신한라이프", /신한라이프/],
+      ["NH농협손해보험", /NH농협|농협손보/i],
+      ["우체국보험", /우체국/]
+    ];
+    let filled = 0;
+    for (const [name, re] of INSURERS) {
+      if (re.test(raw)) {
+        document.getElementById("pInsurer").value = name;
+        filled++;
+        break;
+      }
+    }
+
+    if (/자동차|차량|쏘렌토|아반떼|그랜저|카니발|모닝/.test(raw)) document.getElementById("pCategory").value = "자동차";
+    else if (/운전자/.test(raw)) document.getElementById("pCategory").value = "운전자/기타";
+    else if (/어린이|태아/.test(raw)) document.getElementById("pCategory").value = "어린이/태아";
+    else if (/용종|미니|단기/.test(raw)) document.getElementById("pCategory").value = "미니/단기";
+    else if (/암|뇌|심장|진단/.test(raw)) document.getElementById("pCategory").value = "암/건강";
+    else document.getElementById("pCategory").value = "실손/종합";
+
+    const polMatch = raw.match(/(?:증권번호|계약번호|증권|계약)\s*[:：]?\s*([A-Za-z0-9*_-]{5,})/);
+    if (polMatch) { document.getElementById("pPolicyNo").value = polMatch[1]; filled++; }
+
+    const prodMatch = raw.match(/(?:상품명|보험상품|가입상품)\s*[:：]?\s*([^\n\r,]+)/) ||
+      raw.match(/((?:무배당)?[가-힣A-Za-z0-9()·\s]{2,30}(?:종합보험|자동차보험|실손보험|건강보험|암보험|운전자보험|용종플러스|케어보험)(?:\([^)]+\))?)/);
+    if (prodMatch) { document.getElementById("pProduct").value = prodMatch[1].trim(); filled++; }
+
+    const premMatch = raw.match(/(?:보험료|납입금액|납부금액|월납|연납|일시납)?\s*[:：]?\s*([0-9]{1,3}(?:,[0-9]{3})+|[0-9]{4,})\s*원/);
+    if (premMatch) {
+      document.getElementById("pPremium").value = premMatch[1].replace(/,/g, "");
+      filled++;
+    }
+    if (/연납/.test(raw)) document.getElementById("pCycle").value = "연납";
+    else if (/일시납/.test(raw)) document.getElementById("pCycle").value = "일시납";
+    else if (/월납/.test(raw)) document.getElementById("pCycle").value = "월납";
+
+    const dateRange = raw.match(/(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})\s*[~∼\-]\s*(\d{4})[.\-\/](\d{1,2})[.\-\/](\d{1,2})/);
+    if (dateRange) {
+      const pad = n => String(n).padStart(2, "0");
+      document.getElementById("pStart").value = dateRange[1] + "-" + pad(dateRange[2]) + "-" + pad(dateRange[3]);
+      document.getElementById("pEnd").value = dateRange[4] + "-" + pad(dateRange[5]) + "-" + pad(dateRange[6]);
+      filled++;
+    }
+
+    const phoneMatch = raw.match(/(01[016789][-\s]?\d{3,4}[-\s]?\d{4}|0\d{1,2}[-\s]?\d{3,4}[-\s]?\d{4})/);
+    if (phoneMatch) { document.getElementById("pHandlerPhone").value = phoneMatch[1].replace(/\s+/g, ""); filled++; }
+
+    const handlerMatch = raw.match(/(?:담당자|설계사|관리자)\s*[:：]?\s*([가-힣]{2,4})/);
+    if (handlerMatch) { document.getElementById("pHandlerName").value = handlerMatch[1]; filled++; }
+
+    showToast(filled > 0 ? ("자동으로 " + filled + "개 항목을 채웠어요! 확인 후 저장하세요.") : "인식된 항목이 없어요. 직접 입력하거나 피클에 PDF를 맡겨 주세요.");
+  };
 
   document.getElementById("policyForm").onsubmit = (e) => {
     e.preventDefault();
