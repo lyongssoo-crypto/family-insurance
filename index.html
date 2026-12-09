@@ -1099,12 +1099,72 @@
   }
 
   function seedIfEmpty() {
-    if (readByPrefix(MEMBER_PREFIX).length > 0) return;
+    const existing = readByPrefix(MEMBER_PREFIX);
+    const hasOnlyOldEmptySeed = existing.length === 2 && existing.some(m => m.id === "m_me") && existing.some(m => m.id === "m_spouse") && readByPrefix(POLICY_PREFIX).length === 0;
+    if (existing.length > 0 && !hasOnlyOldEmptySeed) return;
+    if (hasOnlyOldEmptySeed) {
+      localStorage.removeItem(MEMBER_PREFIX + "m_me");
+      localStorage.removeItem(MEMBER_PREFIX + "m_spouse");
+    }
     const members = [
-      { id: "m_me", name: "나", relation: "본인", birth: "", order: 1 },
-      { id: "m_spouse", name: "배우자", relation: "배우자", birth: "", order: 2 }
+      { id: "m_yongsu", name: "유용수", relation: "본인", birth: "1986-01-25", order: 1 },
+      { id: "m_wife", name: "박도형", relation: "아내", birth: "", order: 2 },
+      { id: "m_father", name: "유해춘", relation: "아버지", birth: "", order: 5 },
+      { id: "m_mother", name: "어머니", relation: "어머니", birth: "", order: 6 }
     ];
     members.forEach(m => localStorage.setItem(MEMBER_PREFIX + m.id, JSON.stringify(m)));
+
+    const policies = [
+      {
+        id: "p_hi1106",
+        memberId: "m_yongsu",
+        insurer: "현대해상",
+        product: "무배당하이라이프퍼펙트종합보험(Hi1106)",
+        category: "실손/종합",
+        policyNo: "L-011-1****960",
+        premium: 70440,
+        cycle: "월납",
+        startDate: "2011-07-12",
+        endDate: "2086-07-12",
+        handlerName: "박나명",
+        handlerPhone: "010-3780-3180",
+        tip: "외래 실손 의원 1만 원·병원 1.5만 원 정액 공제 (1일 25만 원 한도). 위·대장 내시경은 날짜를 나눠야 한도 내 전액 유리.",
+        alerts: { d30: false, d7: false, d1: false, paymentDay: true, claimCheck: true }
+      },
+      {
+        id: "p_car_yongsu",
+        memberId: "m_yongsu",
+        insurer: "현대해상",
+        product: "개인용 자동차보험 (더 뉴 쏘렌토 201모3230)",
+        category: "자동차",
+        policyNo: "",
+        premium: 0,
+        cycle: "연납",
+        startDate: "",
+        endDate: "",
+        handlerName: "남경민",
+        handlerPhone: "010-5151-3290",
+        tip: "자동차보험 담당자: 강서·시흥센터 남경민 (gm.nam@hi.co.kr)",
+        alerts: { d30: true, d7: true, d1: true, paymentDay: false, claimCheck: false }
+      },
+      {
+        id: "p_car_father",
+        memberId: "m_father",
+        insurer: "KB손해보험",
+        product: "유해춘 님 자동차보험",
+        category: "자동차",
+        policyNo: "",
+        premium: 0,
+        cycle: "연납",
+        startDate: "",
+        endDate: "",
+        handlerName: "",
+        handlerPhone: "",
+        tip: "피클이 1시간마다 유용수 님 Gmail 스팸함까지 확인해 증권·안내 메일 챙기는 중.",
+        alerts: { d30: true, d7: true, d1: true, paymentDay: false, claimCheck: false }
+      }
+    ];
+    policies.forEach(p => localStorage.setItem(POLICY_PREFIX + p.id, JSON.stringify(p)));
     localStorage.setItem(PERM_KEY, JSON.stringify({ visibleIds: members.map(m => m.id) }));
   }
 
