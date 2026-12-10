@@ -3,12 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" sizes="512x512" href="icon-512.png">
-<meta name="theme-color" content="#0F766E">
 <title>우리 가족 보험 수첩</title>
 <style>
   :root {
@@ -648,10 +642,63 @@
   }
   .card-foot {
     display: flex;
-    justify-content: space-between;
+    flex-wrap: wrap;
+    justify-content: flex-start;
     align-items: center;
     gap: 8px;
     padding-top: 4px;
+  }
+  .status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    line-height: 1.3;
+  }
+  .status-chip.ok {
+    background: rgba(22, 163, 74, 0.12);
+    color: #15803d;
+    border: 1px solid rgba(22, 163, 74, 0.32);
+  }
+  .status-chip.missing {
+    background: rgba(234, 88, 12, 0.11);
+    color: #c2410c;
+    border: 1px dashed rgba(234, 88, 12, 0.45);
+  }
+  .btn-ok-link {
+    background: rgba(37, 99, 235, 0.08) !important;
+    color: #1d4ed8 !important;
+    border-color: rgba(37, 99, 235, 0.28) !important;
+  }
+  .btn-missing {
+    background: rgba(234, 88, 12, 0.1) !important;
+    color: #c2410c !important;
+    border: 1px dashed rgba(234, 88, 12, 0.5) !important;
+  }
+  @media (prefers-color-scheme: dark) {
+    .status-chip.ok {
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+    .status-chip.missing {
+      background: rgba(251, 146, 60, 0.16);
+      color: #fdba74;
+      border-color: rgba(251, 146, 60, 0.42);
+    }
+    .btn-ok-link {
+      background: rgba(96, 165, 250, 0.15) !important;
+      color: #93c5fd !important;
+      border-color: rgba(96, 165, 250, 0.35) !important;
+    }
+    .btn-missing {
+      background: rgba(251, 146, 60, 0.15) !important;
+      color: #fdba74 !important;
+      border-color: rgba(251, 146, 60, 0.45) !important;
+    }
   }
 
   .panel {
@@ -1426,6 +1473,17 @@
           <button type="button" class="btn-primary" id="btnImportFindIns" style="width:100%;">✅ 선택한 보험 수첩에 등록</button>
         </div>
       </div>
+
+      <div class="alt-card" style="margin:0;">
+        <div class="alt-head">
+          <span class="alt-title">3단계 · 화면 캡처 · PDF로 피클에 맡기기</span>
+          <span class="alt-price">자동 정리</span>
+        </div>
+        <div class="alt-desc">복사하기 어렵다면 조회 화면을 캡처하거나 PDF로 저장해 채팅방에 올려 주세요. 빠진 보험과 보장 내용을 수첩에 바로 채워 드려요.</div>
+        <div class="alt-links">
+          <a class="btn-link btn-primary" href="prompt:방금 내보험찾아줌이나 내보험다보여에서 조회한 화면 캡처나 PDF를 올릴게요. 우리 가족 보험 수첩에 정리해서 넣어 주세요.">💬 캡처·PDF 피클에 맡기기</a>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -1488,7 +1546,7 @@
   const MEMBER_PREFIX = "fi_member_";
   const POLICY_PREFIX = "fi_policy_";
   const PERM_KEY = "fi_view_perm";
-  let isOwner = true;
+  let isOwner = false;
   let activeFilter = sessionStorage.getItem("fi_active_tab") || "all";
   let ledgerSearchQuery = "";
   let currentRole = sessionStorage.getItem("fi_login_profile") || "all";
@@ -1514,40 +1572,7 @@
   }
 
   function seedIfEmpty() {
-    try {
-      const mRaw = localStorage.getItem(MEMBER_PREFIX + "m_mother");
-      if (mRaw) {
-        const mObj = JSON.parse(mRaw);
-        if (mObj && mObj.name === "어머니") {
-          mObj.name = "이명숙";
-          localStorage.setItem(MEMBER_PREFIX + "m_mother", JSON.stringify(mObj));
-        }
-      }
-      const cfRaw = localStorage.getItem(POLICY_PREFIX + "p_car_father");
-      if (cfRaw) {
-        const cfObj = JSON.parse(cfRaw);
-        if (cfObj && cfObj.product === "유해춘 님 자동차보험") {
-          cfObj.product = "유해춘 님 이륜차(오토바이)보험";
-          cfObj.tip = "오토바이 보험 (본인상해 없음 → 유용수 님 쏘렌토 자동차보험 무보험차상해 적용). 피클이 1시간마다 Gmail 스팸함까지 확인해 안내 메일 챙기는 중.";
-          localStorage.setItem(POLICY_PREFIX + "p_car_father", JSON.stringify(cfObj));
-        }
-      }
-      const cyRaw = localStorage.getItem(POLICY_PREFIX + "p_car_yongsu");
-      if (cyRaw) {
-        const cyObj = JSON.parse(cyRaw);
-        if (cyObj && cyObj.tip && cyObj.tip.indexOf("무보험차상해") === -1) {
-          cyObj.tip = "담당자: 강서·시흥센터 남경민 (gm.nam@hi.co.kr) · 아버님(유해춘) 오토바이 운행 시 무보험차상해 적용 연계";
-          localStorage.setItem(POLICY_PREFIX + "p_car_yongsu", JSON.stringify(cyObj));
-        }
-      }
-    } catch (e) {}
-    const existing = readByPrefix(MEMBER_PREFIX);
-    const hasOnlyOldEmptySeed = existing.length === 2 && existing.some(m => m.id === "m_me") && existing.some(m => m.id === "m_spouse") && readByPrefix(POLICY_PREFIX).length === 0;
-    if (existing.length > 0 && !hasOnlyOldEmptySeed) return;
-    if (hasOnlyOldEmptySeed) {
-      localStorage.removeItem(MEMBER_PREFIX + "m_me");
-      localStorage.removeItem(MEMBER_PREFIX + "m_spouse");
-    }
+    if (readByPrefix(MEMBER_PREFIX).length > 0) return;
     const members = [
       { id: "m_yongsu", name: "유용수", relation: "본인", birth: "1986-01-25", order: 1 },
       { id: "m_wife", name: "박도형", relation: "아내", birth: "", order: 2 },
@@ -1658,10 +1683,21 @@
     ["KB손해보험", "https://www.kbinsure.co.kr/CG802010001.ec"],
     ["KB", "https://www.kbinsure.co.kr/CG802010001.ec"],
     ["삼성화재", "https://www.samsungfire.com/vh/public/VH_P_020101.html"],
+    ["삼성생명", "https://www.samsunglife.com/individual/products/disclosure/product/disclosureMain.do"],
     ["DB손해보험", "https://www.idbins.com/FWMAIV0146.do"],
     ["롯데손해보험", "https://www.lotteins.co.kr/web/C/D/H/cdh110.jsp"],
-    ["교보생명", "https://www.kyobo.com"]
+    ["교보생명", "https://www.kyobo.com"],
+    ["신한라이프", "https://www.shinhanlife.co.kr/hp/cdha0010.do"],
+    ["NH농협", "https://www.nhfire.co.kr"]
   ];
+
+  function hasTermsDetail(p) {
+    if ((p.detailText || "").trim()) return true;
+    const blob = [p.product, p.policyNo, p.tip].join(" ");
+    if (/Hi1106|하이라이프|201모3230|쏘렌토/.test(blob)) return true;
+    if (/KB/.test(p.insurer || "") && /자동차|오토바이/.test(blob)) return true;
+    return false;
+  }
 
   function resolveTermsUrl(p) {
     const raw = (p.termsUrl || "").trim();
@@ -1862,6 +1898,23 @@
         left.appendChild(badges);
         left.appendChild(titleBtn);
 
+        const statusRow = document.createElement("div");
+        statusRow.style.display = "flex";
+        statusRow.style.flexWrap = "wrap";
+        statusRow.style.gap = "5px";
+        statusRow.style.marginTop = "4px";
+        const termsReady = hasTermsDetail(p) || Boolean((p.termsUrl || "").trim());
+        const linkReady = Boolean(resolveInsurerUrl(p));
+        const tc = document.createElement("span");
+        tc.className = "status-chip " + (termsReady ? "ok" : "missing");
+        tc.textContent = termsReady ? "📖 약관 있음" : "📖 약관 비어있음";
+        statusRow.appendChild(tc);
+        const lc = document.createElement("span");
+        lc.className = "status-chip " + (linkReady ? "ok" : "missing");
+        lc.textContent = linkReady ? "🔗 링크 연결" : "🔗 링크 비어있음";
+        statusRow.appendChild(lc);
+        left.appendChild(statusRow);
+
         const price = document.createElement("div");
         price.className = "price-tag";
         price.textContent = p.premium ? (p.cycle + " " + formatWon(p.premium)) : (p.cycle || "금액 미입력");
@@ -1965,25 +2018,48 @@
         foot.appendChild(editBtn);
 
         const termsUrl = resolveTermsUrl(p);
+        const hasExactTermsUrl = Boolean((p.termsUrl || "").trim());
         if (termsUrl) {
           const tLink = document.createElement("a");
-          tLink.className = "btn-link btn-secondary";
+          tLink.className = "btn-link " + (hasExactTermsUrl ? "btn-ok-link" : "btn-missing");
           tLink.href = termsUrl;
           tLink.target = "_blank";
           tLink.rel = "noopener noreferrer";
-          tLink.textContent = "📖 약관·공시실 보기";
+          tLink.textContent = hasExactTermsUrl ? "📖 약관 보기" : "📖 공시실서 약관 찾기";
           foot.appendChild(tLink);
+        } else {
+          const tBtn = document.createElement("button");
+          tBtn.type = "button";
+          tBtn.className = "btn-missing";
+          tBtn.textContent = "📖 약관 링크 연결";
+          tBtn.onclick = () => openPolicyModal(p);
+          foot.appendChild(tBtn);
+        }
+
+        if (!hasTermsDetail(p)) {
+          const askTerms = document.createElement("a");
+          askTerms.className = "btn-link btn-missing";
+          askTerms.href = "prompt:" + p.insurer + " " + p.product + " 약관이랑 주요 보장 내용 찾아서 보험수첩에 채워 줘";
+          askTerms.textContent = "🔍 피클에게 약관 찾기 맡기기";
+          foot.appendChild(askTerms);
         }
 
         const insurerUrl = resolveInsurerUrl(p);
         if (insurerUrl) {
           const link = document.createElement("a");
-          link.className = "btn-link btn-secondary";
+          link.className = "btn-link btn-ok-link";
           link.href = insurerUrl;
           link.target = "_blank";
           link.rel = "noopener noreferrer";
           link.textContent = "🔗 보험사 바로가기";
           foot.appendChild(link);
+        } else {
+          const lBtn = document.createElement("button");
+          lBtn.type = "button";
+          lBtn.className = "btn-missing";
+          lBtn.textContent = "🔗 링크 연결하기";
+          lBtn.onclick = () => openPolicyModal(p);
+          foot.appendChild(lBtn);
         }
 
         if (p.handlerPhone) {
@@ -2975,7 +3051,7 @@
     if (isOwner) {
       const allOpt = document.createElement("option");
       allOpt.value = "all";
-      allOpt.textContent = "가족 전체 (관리자)";
+      allOpt.textContent = "유용수 가족 전체 (관리자)";
       sel.appendChild(allOpt);
     }
     visibleMembers.forEach(m => {
@@ -3273,7 +3349,7 @@
       return;
     }
     document.getElementById("btnImportFindIns").style.display = "block";
-    parsedFindItems.forEach((item) => {
+    parsedFindItems.forEach((item, idx) => {
       const row = document.createElement("label");
       row.style.cssText = "display:flex; align-items:flex-start; gap:8px; padding:8px; border:1px solid var(--border); border-radius:8px; background:var(--surface); cursor:pointer; font-size:12.5px;";
       const cb = document.createElement("input");
@@ -3331,7 +3407,15 @@
   renderQa();
   renderSplashProfiles();
   render();
-  /* GitHub Pages static mode */
+  fetch("api/role").then(r => r.ok ? r.json() : null).then(d => {
+    isOwner = !!(d && d.role === "owner");
+    renderSplashProfiles();
+    render();
+  }).catch(() => {
+    isOwner = false;
+    renderSplashProfiles();
+    render();
+  });
   const savedView = sessionStorage.getItem("fi_view_mode");
   if (savedView === "analysis") switchView("analysis");
   else if (savedView === "guide") switchView("guide");
