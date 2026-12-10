@@ -1000,6 +1000,7 @@
     <div class="header-actions">
       <button type="button" class="btn-secondary" id="btnShowSplash">타이틀</button>
       <button type="button" class="btn-secondary" id="btnTutorial">사용법</button>
+      <button type="button" class="btn-secondary" id="btnFindMyIns">🔍 내 보험 찾기</button>
       <button type="button" class="btn-primary" id="btnAddPolicy">+ 보험</button>
     </div>
   </header>
@@ -1011,6 +1012,10 @@
     </div>
 
     <div class="tabs" id="memberTabs"></div>
+    <div class="diag-search-row" style="margin-bottom:10px;">
+      <input id="ledgerSearchInput" type="search" placeholder="내 보험·특약·보험사·담당자 바로 찾기 (예: 실손, 현대해상, 자동차)">
+      <button type="button" class="btn-ghost" id="btnClearLedgerSearch" style="display:none; padding:6px 10px;">지우기</button>
+    </div>
     <div class="grid" id="policyGrid"></div>
   </div>
 
@@ -1384,6 +1389,47 @@
   </div>
 </div>
 
+<!-- 내 보험 찾기 모달 -->
+<div class="modal-backdrop" id="findInsModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>🔍 내 보험 찾기 · 일괄 등록</h3>
+      <button type="button" class="btn-ghost" id="closeFindInsModal">닫기</button>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <div class="alt-card" style="margin:0;">
+        <div class="alt-head">
+          <span class="alt-title">1단계 · 공식 사이트에서 전체 가입 조회</span>
+          <span class="alt-price">본인인증 필요</span>
+        </div>
+        <div class="alt-desc">금융기관 본인인증(카카오·PASS·공동인증서)이 필요해 직접 열어 조회하신 뒤, 결과를 아래에 붙여넣거나 캡처를 보내 주세요.</div>
+        <div class="alt-links" style="display:flex; flex-wrap:wrap; gap:6px;">
+          <a class="btn-link btn-secondary" href="https://cont.insure.or.kr" target="_blank" rel="noopener noreferrer">🔎 내보험찾아줌 (가입·숨은보험금)</a>
+          <a class="btn-link btn-secondary" href="https://credit4u.or.kr" target="_blank" rel="noopener noreferrer">📋 내보험다보여 (실손·특약 상세)</a>
+          <a class="btn-link btn-secondary" href="https://www.payinfo.or.kr" target="_blank" rel="noopener noreferrer">💳 어카운트인포 (자동이체 조회)</a>
+        </div>
+      </div>
+
+      <div class="alt-card" style="margin:0; background:var(--accent-soft); border-color:var(--accent);">
+        <div class="alt-title" style="margin-bottom:6px;">2단계 · 조회한 내역 붙여넣고 한 번에 등록</div>
+        <div class="field" style="margin-bottom:8px;">
+          <label>누구 보험인가요?</label>
+          <select id="findInsMember"></select>
+        </div>
+        <textarea id="findInsPaste" rows="4" placeholder="내보험찾아줌·내보험다보여에서 복사한 보험 목록이나 안내 문자를 그대로 붙여넣으세요&#10;예) 현대해상 무배당하이라이프퍼펙트종합보험 유지 월 70,440원&#10;삼성화재 다이렉트 실손의료비보험 유지 월 18,500원" style="width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:8px; background:var(--surface); color:var(--text); font:inherit; font-size:12.5px; margin-bottom:8px;"></textarea>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="hint">보험사·상품명·월 보험료를 여러 줄 한꺼번에 읽어요.</span>
+          <button type="button" class="btn-primary" id="btnParseFindIns" style="font-size:12.5px; padding:6px 12px;">⚡ 조회 내역 분석하기</button>
+        </div>
+        <div id="findInsPreviewWrap" style="display:none; margin-top:10px; border-top:1px solid var(--border); padding-top:10px;">
+          <div id="findInsPreviewList" style="display:flex; flex-direction:column; gap:6px; margin-bottom:8px;"></div>
+          <button type="button" class="btn-primary" id="btnImportFindIns" style="width:100%;">✅ 선택한 보험 수첩에 등록</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- 가족 추가/관리 모달 -->
 <div class="modal-backdrop" id="memberModal">
   <div class="modal">
@@ -1444,6 +1490,7 @@
   const PERM_KEY = "fi_view_perm";
   let isOwner = true;
   let activeFilter = sessionStorage.getItem("fi_active_tab") || "all";
+  let ledgerSearchQuery = "";
   let currentRole = sessionStorage.getItem("fi_login_profile") || "all";
   let pendingDeleteId = null;
 
@@ -1751,14 +1798,25 @@
     // Grid
     const grid = document.getElementById("policyGrid");
     grid.textContent = "";
-    if (filteredPolicies.length === 0) {
+    const memberMap = new Map(members.map(m => [m.id, m]));
+    const q = (ledgerSearchQuery || "").trim().toLowerCase();
+    const searchedPolicies = q ? filteredPolicies.filter(p => {
+      const m = memberMap.get(p.memberId) || {};
+      const hay = [
+        p.insurer, p.product, p.category, p.policyNo,
+        p.handlerName, p.handlerPhone, p.tip, p.detailText, m.name
+      ].filter(Boolean).join(" ").toLowerCase();
+      return hay.includes(q);
+    }) : filteredPolicies;
+    if (searchedPolicies.length === 0) {
       const empty = document.createElement("div");
       empty.className = "empty";
-      empty.textContent = "아직 등록된 보험이 없어요. 오른쪽 위 '+ 보험 추가'를 눌러 바로 올려 보세요.";
+      empty.textContent = q
+        ? "'" + ledgerSearchQuery + "'에 맞는 보험이 수첩에 없어요. 위 '🔍 내 보험 찾기'에서 공식 조회로 찾아보세요."
+        : "아직 등록된 보험이 없어요. 오른쪽 위 '+ 보험'을 눌러 바로 올려 보세요.";
       grid.appendChild(empty);
     } else {
-      const memberMap = new Map(members.map(m => [m.id, m]));
-      filteredPolicies.forEach(p => {
+      searchedPolicies.forEach(p => {
         const m = memberMap.get(p.memberId) || { name: "미지정", relation: "" };
         const card = document.createElement("article");
         card.className = "card";
@@ -3106,6 +3164,167 @@
   document.getElementById("btnShowSplash").onclick = () => {
     renderSplashProfiles();
     document.getElementById("splashScreen").classList.remove("hidden");
+  };
+
+  // 내 보험 찾기 (로컬 검색 + 공식 조회/일괄 등록 모달)
+  const ledgerSearchEl = document.getElementById("ledgerSearchInput");
+  const btnClearSearchEl = document.getElementById("btnClearLedgerSearch");
+  ledgerSearchEl.addEventListener("input", () => {
+    ledgerSearchQuery = ledgerSearchEl.value;
+    btnClearSearchEl.style.display = ledgerSearchQuery.trim() ? "inline-flex" : "none";
+    render();
+  });
+  btnClearSearchEl.onclick = () => {
+    ledgerSearchQuery = "";
+    ledgerSearchEl.value = "";
+    btnClearSearchEl.style.display = "none";
+    render();
+  };
+
+  let parsedFindItems = [];
+  const INSURER_PATTERNS = [
+    ["현대해상", "현대해상"], ["삼성화재", "삼성화재"], ["삼성생명", "삼성생명"],
+    ["DB손해보험", "DB손해보험"], ["DB손보", "DB손해보험"], ["동부화재", "DB손해보험"],
+    ["KB손해보험", "KB손해보험"], ["KB손보", "KB손해보험"], ["KB생명", "KB라이프"], ["KB라이프", "KB라이프"],
+    ["메리츠화재", "메리츠화재"], ["메리츠", "메리츠화재"],
+    ["롯데손해보험", "롯데손보"], ["롯데손보", "롯데손보"],
+    ["한화손해보험", "한화손보"], ["한화손보", "한화손보"], ["한화생명", "한화생명"],
+    ["교보생명", "교보생명"], ["흥국화재", "흥국화재"], ["흥국생명", "흥국생명"],
+    ["NH농협손해보험", "농협손보"], ["농협손보", "농협손보"], ["NH농협생명", "농협생명"], ["농협생명", "농협생명"],
+    ["신한라이프", "신한라이프"], ["라이나생명", "라이나생명"], ["동양생명", "동양생명"],
+    ["AIA생명", "AIA생명"], ["우체국", "우체국보험"], ["MG손해보험", "MG손보"], ["MG손보", "MG손보"],
+    ["AXA", "AXA손보"], ["악사", "AXA손보"], ["캐롯", "캐롯손보"], ["카카오페이손보", "카카오페이손보"], ["하나손보", "하나손보"]
+  ];
+
+  function inferCategoryFromText(t) {
+    if (/실손|실비/.test(t)) return "실손";
+    if (/이륜차|오토바이/.test(t)) return "이륜차";
+    if (/자동차|운전자/.test(t)) return /운전자/.test(t) ? "운전자" : "자동차";
+    if (/암/.test(t)) return "암";
+    if (/용종/.test(t)) return "용종";
+    if (/어린이|태아|자녀/.test(t)) return "어린이";
+    if (/치아/.test(t)) return "치아";
+    if (/연금|저축/.test(t)) return "연금·저축";
+    return "종합";
+  }
+
+  function openFindInsModal() {
+    const sel = document.getElementById("findInsMember");
+    sel.textContent = "";
+    const members = readByPrefix(MEMBER_PREFIX);
+    members.forEach(m => {
+      const opt = document.createElement("option");
+      opt.value = m.id;
+      opt.textContent = m.name + (m.relation ? " (" + m.relation + ")" : "");
+      sel.appendChild(opt);
+    });
+    if (activeFilter !== "all" && members.some(m => m.id === activeFilter)) sel.value = activeFilter;
+    else if (currentRole !== "all" && members.some(m => m.id === currentRole)) sel.value = currentRole;
+    document.getElementById("findInsPreviewWrap").style.display = "none";
+    document.getElementById("findInsModal").classList.add("open");
+  }
+  document.getElementById("btnFindMyIns").onclick = openFindInsModal;
+  document.getElementById("closeFindInsModal").onclick = () => {
+    document.getElementById("findInsModal").classList.remove("open");
+  };
+
+  document.getElementById("btnParseFindIns").onclick = () => {
+    const raw = document.getElementById("findInsPaste").value.trim();
+    if (!raw) { showToast("조회 내역이나 문자를 먼저 붙여넣어 주세요"); return; }
+    const lines = raw.split(/\n+/).map(s => s.trim()).filter(Boolean);
+    parsedFindItems = [];
+    lines.forEach(line => {
+      let insurer = "";
+      for (const [pat, norm] of INSURER_PATTERNS) {
+        if (line.indexOf(pat) !== -1) { insurer = norm; break; }
+      }
+      if (!insurer && !/보험|실손|공제|특약/.test(line)) return;
+      if (!insurer) insurer = "기타 보험사";
+      const premMatch = line.match(/([0-9,]{3,9})\s*원/);
+      const premium = premMatch ? Number(premMatch[1].replace(/,/g, "")) : 0;
+      const cycle = /연납|년납/.test(line) ? "연납" : (/일시/.test(line) ? "일시납" : "월납");
+      const status = /만기/.test(line) ? "만기" : (/실효|해지/.test(line) ? "해지·실효" : "유지");
+      let product = line
+        .replace(/([0-9,]{3,9})\s*원/g, "")
+        .replace(/\b(월납|연납|일시납|월|유지|정상|만기|실효|해지)\b/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (product.length > 48) product = product.slice(0, 48);
+      if (!product) product = insurer + " 보험";
+      parsedFindItems.push({
+        insurer,
+        product,
+        category: inferCategoryFromText(line),
+        premium,
+        cycle,
+        status,
+        raw: line,
+        checked: status === "유지"
+      });
+    });
+
+    const wrap = document.getElementById("findInsPreviewWrap");
+    const list = document.getElementById("findInsPreviewList");
+    list.textContent = "";
+    if (parsedFindItems.length === 0) {
+      wrap.style.display = "block";
+      list.innerHTML = '<div class="empty" style="padding:10px;">보험사명이나 보험 상품명이 포함된 줄을 찾지 못했어요. 줄바꿈으로 구분해 붙여넣어 주세요.</div>';
+      document.getElementById("btnImportFindIns").style.display = "none";
+      return;
+    }
+    document.getElementById("btnImportFindIns").style.display = "block";
+    parsedFindItems.forEach((item) => {
+      const row = document.createElement("label");
+      row.style.cssText = "display:flex; align-items:flex-start; gap:8px; padding:8px; border:1px solid var(--border); border-radius:8px; background:var(--surface); cursor:pointer; font-size:12.5px;";
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = item.checked;
+      cb.onchange = () => { item.checked = cb.checked; };
+      const info = document.createElement("div");
+      info.innerHTML = "<strong>" + escapeHtml(item.insurer) + " · " + escapeHtml(item.product) + "</strong>"
+        + "<div style=\"color:var(--text-muted); margin-top:2px;\">" + escapeHtml(item.category) + " · " + escapeHtml(item.status)
+        + (item.premium ? " · " + item.cycle + " " + formatWon(item.premium) : "") + "</div>";
+      row.appendChild(cb);
+      row.appendChild(info);
+      list.appendChild(row);
+    });
+    wrap.style.display = "block";
+  };
+
+  document.getElementById("btnImportFindIns").onclick = () => {
+    const memberId = document.getElementById("findInsMember").value;
+    const selected = parsedFindItems.filter(x => x.checked);
+    if (selected.length === 0) { showToast("등록할 보험을 1건 이상 선택해 주세요"); return; }
+    selected.forEach((item, i) => {
+      const id = "p_find_" + Date.now() + "_" + i;
+      const obj = {
+        id,
+        memberId,
+        insurer: item.insurer,
+        product: item.product,
+        category: item.category,
+        policyNo: "",
+        premium: item.premium || 0,
+        cycle: item.cycle,
+        rateMemo: "",
+        startDate: "",
+        endDate: "",
+        handlerName: "",
+        handlerPhone: "",
+        insurerUrl: "",
+        termsUrl: "",
+        tip: "내 보험 찾기 일괄 등록 (" + item.status + ")",
+        detailText: item.raw,
+        loginMethods: [],
+        loginHint: "",
+        alerts: { d30: false, d7: false, d1: false, paymentDay: false, claimCheck: false }
+      };
+      localStorage.setItem(POLICY_PREFIX + id, JSON.stringify(obj));
+    });
+    document.getElementById("findInsModal").classList.remove("open");
+    document.getElementById("findInsPaste").value = "";
+    render();
+    showToast(selected.length + "건의 보험을 수첩에 등록했어요");
   };
 
   seedIfEmpty();
